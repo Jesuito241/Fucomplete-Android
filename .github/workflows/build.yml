@@ -41,7 +41,16 @@ jobs:
 
       - name: Compilar
         working-directory: FUCompleteAndroid
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
+
+      - name: Mostrar los errores (copia esto si falla)
+        if: failure()
+        run: |
+          echo "===== ERRORES DE COMPILACION ====="
+          grep -n -i -B2 -A6 "error:\|undefined reference\|fatal error\|cannot find\|FAILED" build.log | head -150 || true
+          echo "===== FIN ====="
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
