@@ -19,6 +19,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Descargar el codigo de xdelta3
+        working-directory: FUCompleteAndroid
+        run: |
+          git clone --depth 1 --branch release3_1_apl https://github.com/jmacd/xdelta.git xdelta-src || git clone --depth 1 https://github.com/jmacd/xdelta.git xdelta-src
+          F=$(find xdelta-src -name xdelta3.c | head -n 1)
+          test -n "$F"
+          D=$(dirname "$F")
+          mkdir -p app/src/main/cpp/xdelta3
+          cp "$D"/*.c "$D"/*.h app/src/main/cpp/xdelta3/
+          ls app/src/main/cpp/xdelta3
+
+      - name: Instalar NDK y CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;26.1.10909125" || true
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
