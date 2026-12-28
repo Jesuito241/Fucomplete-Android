@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Compilar FUComplete Mobile
 
 on:
   push:
@@ -8,19 +8,32 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      RELEASE_STORE_FILE: ${{ runner.temp }}/fucomplete-release.jks
+      RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+
     steps:
       - uses: actions/checkout@v4
-
-      - name: Descomprimir
-        run: unzip -q FUCompleteAndroid.zip
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Descargar el codigo de xdelta3
-        working-directory: FUCompleteAndroid
+      - name: Preparar clave de producción
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
+          test -s "$RELEASE_STORE_FILE"
+          chmod 600 "$RELEASE_STORE_FILE"
+
+      - name: Descargar el código de xdelta3
         run: |
           git clone --depth 1 --branch release3_1_apl https://github.com/jmacd/xdelta.git xdelta-src || git clone --depth 1 https://github.com/jmacd/xdelta.git xdelta-src
           F=$(find xdelta-src -name xdelta3.c | head -n 1)
@@ -28,32 +41,41 @@ jobs:
           D=$(dirname "$F")
           mkdir -p app/src/main/cpp/xdelta3
           cp "$D"/*.c "$D"/*.h app/src/main/cpp/xdelta3/
-          ls app/src/main/cpp/xdelta3
 
       - name: Instalar NDK y CMake
         run: |
+          set -euo pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;26.1.10909125" || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;26.1.10909125"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Compilar
-        working-directory: FUCompleteAndroid
-        run: |
-          set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
+      - name: Compilar APK Debug y Release
+        run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Mostrar los errores (copia esto si falla)
-        if: failure()
+      - name: Verificar arquitecturas ARM
         run: |
-          echo "===== ERRORES DE COMPILACION ====="
-          grep -n -i -B2 -A6 "error:\|undefined reference\|fatal error\|cannot find\|FAILED" build.log | head -150 || true
-          echo "===== FIN ====="
+          set -euo pipefail
+          for APK in \
+            app/build/outputs/apk/debug/app-debug.apk \
+            app/build/outputs/apk/release/app-release.apk
+          do
+            unzip -Z1 "$APK" > /tmp/apk-files.txt
+            grep -Fxq 'lib/arm64-v8a/libxdelta3jni.so' /tmp/apk-files.txt
+            grep -Fxq 'lib/armeabi-v7a/libxdelta3jni.so' /tmp/apk-files.txt
+            echo "OK: $APK contiene ARM64 y ARM32"
+          done
 
-      - name: Subir APK
+      - name: Publicar APK Debug
         uses: actions/upload-artifact@v4
         with:
-          name: FUComplete-Android-0.1-alpha
-          path: FUCompleteAndroid/app/build/outputs/apk/debug/app-debug.apk
+          name: FUComplete-Android-Debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK Release firmado
+        uses: actions/upload-artifact@v4
+        with:
+          name: FUComplete-Android-Release
+          path: app/build/outputs/apk/release/app-release.apk

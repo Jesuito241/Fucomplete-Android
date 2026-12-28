@@ -1,0 +1,33 @@
+[Ataque, elemento y estado reales]
+Desactivado=
+Activado=10d686:01,139170:6400000064000000640000006400000064000000640000006400000064000000640000006400000064000000
+[Ajuste del cuerno de caza]
+Desactivado=
+Activado=10d68c:01
+[Matar pronto a Lao/Shen]
+Desactivado=
+Activado=10d68d:01
+[Cofre completo del Gremio]
+Desactivado=
+Activado=10d68e:01
+[Bebida del Gremio]
+Desactivado=
+Activado=10d68f:01
+[Campo de visión]
+Original=
+Nivel 1=85654:6f3f
+Nivel 2=85654:7f3f
+Nivel 3=85654:8f3f
+[Cámara vertical]
+Original=
+Posición 0=110b0:0000
+Posición 1=110b0:0100
+Posición 2=110b0:0200
+Posición 4=110b0:0400
+[Minimapa]
+100 %=
+75 %=414d8:403f,414dc:403f,414e4:6501,41508:6501,414e8:2200,41510:2200,42904:5c42,42918:a401,4291c:5e00,137e4c:9000e600,b7ba8:803f,1b10e4:a4002800
+50 %=414d8:003f,414dc:003f,414e4:8801,41508:8801,414e8:2200,41510:2200,42904:0c42,42918:b201,4291c:4a00,137e4c:9000e600,b7ba8:803f,1b10e4:a4002800
+[File Replacer (en pruebas)]
+Desactivado=
+Activado=10d684:01
