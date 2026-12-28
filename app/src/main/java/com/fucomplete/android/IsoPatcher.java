@@ -223,6 +223,7 @@ final class IsoPatcher {
 
             pasos.siguiente(Idioma.t("Preparando números de daño", "Preparing upgrades"));
             DanoJp.aplicar(ctx, fucIso);
+            CamaraJp.aplicar(ctx, fucIso);
 
             // 6. Guardar la ISO donde el usuario eligio, comprobando su hash
             pasos.siguiente(Idioma.t("Guardando la ISO parcheada", "Saving the patched ISO"));

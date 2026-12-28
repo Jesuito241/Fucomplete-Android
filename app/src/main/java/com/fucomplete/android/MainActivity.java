@@ -438,8 +438,8 @@ public class MainActivity extends Activity {
                 .setMessage(Idioma.t("Desarrollador: Jesuito241\nDesarrollado por: ZaxProject Community\n\nGracias a FUComplete (github.com/FUComplete), y según sus créditos a: ",
                         "Developer: Jesuito241\nDeveloped by: ZaxProject Community\n\nThanks to FUComplete (github.com/FUComplete) and, per its credits, to: ")
                         + "Hairo, Rozalin, ShadyFigure, Codestation, Svanheulen, AsteriskAmpersand, Yuzucchi, SilverJolteon, Fallingferret, Abbanon, 6thQuill, RecitalMode, Mr.Madness, Silvris, Miralis, Dave uRrr, MHModding Discord & Capcom."
-                        + Idioma.t("\n\nPlugins: Romuleto\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nxdelta3 y XZ for Java",
-                        "\n\nPlugins: Romuleto\nDamage numbers: mhfu_damage_numbers (its original author)\nxdelta3 and XZ for Java"))
+                        + Idioma.t("\n\nPlugins: Romuleto\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nCámara de objetivo: mhfu_target_camera (su autor original)\nxdelta3 y XZ for Java",
+                        "\n\nPlugins: Romuleto\nDamage numbers: mhfu_damage_numbers (its original author)\nTarget camera: mhfu_target_camera (its original author)\nxdelta3 and XZ for Java"))
                 .setPositiveButton(Idioma.t("Abrir mi GitHub", "Open GitHub"), (d, w) -> {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Jesuito241")));
