@@ -46,7 +46,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * FUComplete Android v1.0.
+ * FUComplete Android v1.1.
  * Pestana ISO: parchea la ISO de MHP2G con FUComplete.
  * Pestanas Ajustes y Mods: editan CONFIG.BIN y NATIVEPSP en PSP/SAVEDATA/FUCDAT de PPSSPP.
  */
@@ -289,7 +289,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.0", 12, cSub, false));
+        titulos.addView(texto("Android v1.1", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
@@ -463,7 +463,7 @@ public class MainActivity extends Activity {
     private LinearLayout construirPanelIso() {
         LinearLayout p = tarjeta();
         p.addView(texto(Idioma.t("Parchear ISO con FUComplete", "Patch ISO with FUComplete"), 15, cTexto, true));
-        add(p, texto(Idioma.t("ISO japonesa de MHP2G. Necesitas unos 2,3 GB libres.", "Japanese MHP2G ISO. You need about 2.3 GB free."), 12, cSub, false), 2);
+        add(p, texto(Idioma.t("ISO japonesa de MHP2G o FUComplete en inglés (1.4.0). Necesitas unos 2,3 GB libres.", "Japanese MHP2G ISO or English FUComplete (1.4.0). You need about 2.3 GB free."), 12, cSub, false), 2);
 
         btnElegirIso = boton(Idioma.t("1. Elegir ISO de MHP2G", "1. Choose MHP2G ISO"));
         btnElegirIso.setAllCaps(false);

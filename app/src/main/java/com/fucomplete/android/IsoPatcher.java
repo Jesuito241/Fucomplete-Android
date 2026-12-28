@@ -59,6 +59,9 @@ final class IsoPatcher {
     static final String MD5_UMD = "1f76ee9ccbd6d39158f06e6e5354a5bd";
     static final String MD5_PSN = "cc39d070b2d2c44c9ac8187e00b75dc4";
 
+    /** ISO de FUComplete 1.4.0 en ingles (la que crea FUCTool), sin ningun otro cambio. */
+    static final String MD5_FUC = "e24eef00987be415166ca49dec7446c7";
+
     // Tamanos de salida de los parches de FUComplete 1.4.0 (para la barra de progreso)
     private static final long TAM_SALIDA_COMPAT = 895582208L;
     private static final long TAM_SALIDA_FUC = 796008448L;
@@ -87,91 +90,107 @@ final class IsoPatcher {
             }
 
             // 1. Parches: FUComplete ya descargado y guardado en la app
-            if (!Descarga.lista(ctx)) {
-                throw new IOException(Idioma.t("Falta FUComplete. Abre la app con internet para descargarlo.", "FUComplete is missing. Open the app with internet to download it."));
-            }
-            pasos.siguiente(Idioma.t("Leyendo el parche de FUComplete", "Reading the FUComplete patch"));
+            pasos.siguiente(Idioma.t("Preparando el parcheo", "Preparing"));
             File fuc = new File(trabajo, "FUC.xdelta");
             File compat = new File(trabajo, "compat.xdelta");
             File config = new File(trabajo, "config.json");
-            for (File d : new File[]{fuc, compat, config}) {
-                copiarUri(ctx, Uri.fromFile(new File(Descarga.carpeta(ctx), d.getName())), d, e, null);
-            }
-
             // 2. Copiar la ISO comprobando su hash
             pasos.siguiente(Idioma.t("Copiando la ISO y comprobando su hash", "Copying the ISO and checking its hash"));
             File actual = new File(trabajo, "base.iso");
             String md5 = copiarUri(ctx, iso, actual, e, MessageDigest.getInstance("MD5"));
+            final boolean yaFuc = MD5_FUC.equals(md5);
+            if (!yaFuc && actual.length() == TAM_SALIDA_FUC) {
+                throw new IOException(Idioma.t("Esta ISO de FUComplete ya fue modificada (MD5 ", "This FUComplete ISO was already modified (MD5 ") + md5
+                        + Idioma.t("). Usa la ISO japonesa original o la de FUComplete en inglés recién creada con FUCTool.", "). Use the original Japanese ISO or a clean English FUComplete ISO made with FUCTool."));
+            }
             boolean umd = MD5_UMD.equals(md5);
             final boolean conocida = umd || MD5_PSN.equals(md5);
-            if (!conocida) {
+            if (!yaFuc) {
+                if (!Descarga.lista(ctx)) {
+                    throw new IOException(Idioma.t("Falta FUComplete. Abre la app con internet para descargarlo.", "FUComplete is missing. Open the app with internet to download it."));
+                }
+                for (File d : new File[]{fuc, compat, config}) {
+                    copiarUri(ctx, Uri.fromFile(new File(Descarga.carpeta(ctx), d.getName())), d, e, null);
+                }
+            } else {
+                // ya trae FUComplete: se saltan compat, descifrado y FUC.xdelta
+                pasos.total = 4 + extras.size();
+            }
+
+            if (!yaFuc && !conocida) {
                 // Volcado no reconocido: se decide por su contenido. En la version PSN la zona
                 // entre 1,9 MB y 104 MB esta a cero; en la de UMD tiene datos y el parche de
                 // compatibilidad la pone a cero.
                 umd = !zonaDeCeros(actual);
             }
 
-            // 3. Parche de compatibilidad (solo ISO de UMD)
-            if (umd) {
-                pasos.total += 1;
-                if (!compat.exists()) {
-                    throw new IOException(Idioma.t("Tu ISO es de UMD y hace falta compat.xdelta. ", "Your ISO is from UMD and needs compat.xdelta. ")
-                            + Idioma.t("Elige el zip completo de FUComplete, no solo FUC.xdelta.", "Pick the full FUComplete zip, not just FUC.xdelta."));
-                }
-                pasos.siguiente(conocida ? Idioma.t("Parche de compatibilidad (UMD)", "Compatibility patch (UMD)") : Idioma.t("Parche de compatibilidad (ISO no reconocida)", "Compatibility patch (unknown ISO)"));
-                byte[] bruto = leerArchivo(compat);
-                byte[] limpio = Vcdiff.quitarSecundaria(bruto, new Vcdiff.Descompresor() {
-                    @Override
-                    public byte[] descomprimir(byte[] datos, int off, int len, int tam) throws IOException {
-                        byte[] out = new byte[tam];
-                        try (DataInputStream in = new DataInputStream(
-                                new XZInputStream(new ByteArrayInputStream(datos, off, len)))) {
-                            in.readFully(out);
+            if (!yaFuc) {
+                final File fucIso = new File(trabajo, "fuc.iso");
+                // 3. Parche de compatibilidad (solo ISO de UMD)
+                if (umd) {
+                    pasos.total += 1;
+                    if (!compat.exists()) {
+                        throw new IOException(Idioma.t("Tu ISO es de UMD y hace falta compat.xdelta. ", "Your ISO is from UMD and needs compat.xdelta. ")
+                                + Idioma.t("Elige el zip completo de FUComplete, no solo FUC.xdelta.", "Pick the full FUComplete zip, not just FUC.xdelta."));
+                    }
+                    pasos.siguiente(conocida ? Idioma.t("Parche de compatibilidad (UMD)", "Compatibility patch (UMD)") : Idioma.t("Parche de compatibilidad (ISO no reconocida)", "Compatibility patch (unknown ISO)"));
+                    byte[] bruto = leerArchivo(compat);
+                    byte[] limpio = Vcdiff.quitarSecundaria(bruto, new Vcdiff.Descompresor() {
+                        @Override
+                        public byte[] descomprimir(byte[] datos, int off, int len, int tam) throws IOException {
+                            byte[] out = new byte[tam];
+                            try (DataInputStream in = new DataInputStream(
+                                    new XZInputStream(new ByteArrayInputStream(datos, off, len)))) {
+                                in.readFully(out);
+                            }
+                            return out;
                         }
-                        return out;
-                    }
-                });
-                File compatLimpio = new File(trabajo, "compat_fix.xdelta");
-                escribirArchivo(compatLimpio, limpio);
-                File compatIso = new File(trabajo, "compat.iso");
-                ejecutarXdelta(actual, compatLimpio, compatIso, TAM_SALIDA_COMPAT, trabajo, e,
-                        conocida ? "" : Idioma.t("Tu ISO tiene un MD5 distinto de los oficiales (", "Your ISO MD5 differs from the official ones (") + md5 + Idioma.t(") y no se pudo adaptar: ", ") and could not be adapted: ")
-                                + Idioma.t("probablemente es otro volcado, incompatible con FUComplete.", "it is probably another dump, incompatible with FUComplete."));
-                borrar(actual);
-                borrar(compat);
-                borrar(compatLimpio);
-                actual = compatIso;
-            }
-
-            // 4. Descifrar DATA.BIN dentro de la ISO
-            pasos.siguiente(Idioma.t("Descifrando DATA.BIN", "Decrypting DATA.BIN"));
-            try (RandomAccessFile f = new RandomAccessFile(actual, "rw")) {
-                long[] loc = IsoReader.buscar(f, "PSP_GAME/USRDIR/DATA.BIN");
-                if (loc == null) {
-                    throw new IOException(Idioma.t("No encuentro PSP_GAME/USRDIR/DATA.BIN dentro de la ISO.", "PSP_GAME/USRDIR/DATA.BIN not found in the ISO."));
+                    });
+                    File compatLimpio = new File(trabajo, "compat_fix.xdelta");
+                    escribirArchivo(compatLimpio, limpio);
+                    File compatIso = new File(trabajo, "compat.iso");
+                    ejecutarXdelta(actual, compatLimpio, compatIso, TAM_SALIDA_COMPAT, trabajo, e,
+                            conocida ? "" : Idioma.t("Tu ISO tiene un MD5 distinto de los oficiales (", "Your ISO MD5 differs from the official ones (") + md5 + Idioma.t(") y no se pudo adaptar: ", ") and could not be adapted: ")
+                                    + Idioma.t("probablemente es otro volcado, incompatible con FUComplete.", "it is probably another dump, incompatible with FUComplete."));
+                    borrar(actual);
+                    borrar(compat);
+                    borrar(compatLimpio);
+                    actual = compatIso;
                 }
-                DataCipher.descifrarDataBin(f, loc[0], loc[1], new DataCipher.Progreso() {
-                    @Override
-                    public void avance(long hecho, long total) {
-                        e.progreso(hecho, total);
-                    }
-                });
-            }
 
-            // 5. Parche principal de FUComplete
-            File fucIso = new File(trabajo, "fuc.iso");
-            pasos.siguiente(Idioma.t("Aplicando el parche de FUComplete", "Applying the FUComplete patch"));
-            ejecutarXdelta(actual, fuc, fucIso, TAM_SALIDA_FUC, trabajo, e,
-                    conocida ? "" : Idioma.t("Tu ISO tiene un MD5 distinto de los oficiales (", "Your ISO MD5 differs from the official ones (") + md5 + Idioma.t(") y no coincide con lo que espera FUComplete: ", ") and does not match what FUComplete expects: ")
-                            + Idioma.t("probablemente es otro volcado, incompatible.", "it is probably another, incompatible dump."));
-            borrar(actual);
-            borrar(fuc);
+                // 4. Descifrar DATA.BIN dentro de la ISO
+                pasos.siguiente(Idioma.t("Descifrando DATA.BIN", "Decrypting DATA.BIN"));
+                try (RandomAccessFile f = new RandomAccessFile(actual, "rw")) {
+                    long[] loc = IsoReader.buscar(f, "PSP_GAME/USRDIR/DATA.BIN");
+                    if (loc == null) {
+                        throw new IOException(Idioma.t("No encuentro PSP_GAME/USRDIR/DATA.BIN dentro de la ISO.", "PSP_GAME/USRDIR/DATA.BIN not found in the ISO."));
+                    }
+                    DataCipher.descifrarDataBin(f, loc[0], loc[1], new DataCipher.Progreso() {
+                        @Override
+                        public void avance(long hecho, long total) {
+                            e.progreso(hecho, total);
+                        }
+                    });
+                }
+
+                // 5. Parche principal de FUComplete
+                pasos.siguiente(Idioma.t("Aplicando el parche de FUComplete", "Applying the FUComplete patch"));
+                ejecutarXdelta(actual, fuc, fucIso, TAM_SALIDA_FUC, trabajo, e,
+                        conocida ? "" : Idioma.t("Tu ISO tiene un MD5 distinto de los oficiales (", "Your ISO MD5 differs from the official ones (") + md5 + Idioma.t(") y no coincide con lo que espera FUComplete: ", ") and does not match what FUComplete expects: ")
+                                + Idioma.t("probablemente es otro volcado, incompatible.", "it is probably another, incompatible dump."));
+                borrar(actual);
+                borrar(fuc);
+                actual = fucIso;
+            }
+            File fucIso = actual;
 
             // 5b. Parches extra (.xdelta), por ejemplo el parche en español
             File resultado = fucIso;
             String md5Fuc = null;
             // la comprobacion tiene su propio paso para que la barra no vuelva a empezar
-            if (!extras.isEmpty()) {
+            if (yaFuc) {
+                md5Fuc = md5; // ya comprobado al copiar
+            } else if (!extras.isEmpty()) {
                 pasos.siguiente(Idioma.t("Comprobando la ISO de FUComplete", "Checking the FUComplete ISO"));
                 md5Fuc = md5De(resultado, e);
                 List<String> validosFuc = leerChecksums(config);
