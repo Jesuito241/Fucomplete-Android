@@ -29,14 +29,14 @@ final class CamaraJp {
 
             // puente del giro: si el interruptor está apagado, hace lo que hacía el juego
             escribir(eb, 0x0891E760, new int[]{
-                    0x3C1A08A3, 0x935A588D,     // k0 = CONFIG[0x3D]
-                    0x13400003, 0,              // apagado -> saltar
+                    0x3C1908A3, 0x9339588D,     // t9 = CONFIG[0x3D]
+                    0x13200003, 0,              // apagado -> saltar
                     0x0A247248, 0,              // j 0x0891C920
                     0x0A221C7F, 0x8E6401F4});   // j 0x088871FC ; lw a0,0x1F4(s3)
             // puente de botones e iconos
             escribir(eb, 0x0891E780, new int[]{
-                    0x3C1A08A3, 0x935A588D,
-                    0x13400003, 0,
+                    0x3C1908A3, 0x9339588D,
+                    0x13200003, 0,
                     0x0A2472A8, 0,              // j 0x0891CAA0
                     0x0A21A503, 0xA464DD4A});   // j 0x0886940C ; sh a0,-0x22B6(v1)
 
