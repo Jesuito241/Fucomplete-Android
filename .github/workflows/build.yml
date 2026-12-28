@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      RELEASE_STORE_FILE: ${{ runner.temp }}/fucomplete-release.jks
       RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
       RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
       RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
@@ -29,10 +28,11 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_BASE64"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_STORE_FILE"
-          test -s "$RELEASE_STORE_FILE"
-          chmod 600 "$RELEASE_STORE_FILE"
-
+          KEYSTORE_PATH="$RUNNER_TEMP/fucomplete-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "RELEASE_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
       - name: Descargar el código de xdelta3
         run: |
           git clone --depth 1 --branch release3_1_apl https://github.com/jmacd/xdelta.git xdelta-src || git clone --depth 1 https://github.com/jmacd/xdelta.git xdelta-src
