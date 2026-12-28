@@ -25,6 +25,7 @@ final class CamaraJp {
             copiar(ctx, eb, "cam/TARGET_CHANGE_JP.bin", 0x0891CAA0);
             copiar(ctx, eb, "cam/VERTEX.bin", 0x0891E2C0);
             copiar(ctx, eb, "cam/crosshair.bin", 0x0891E320);
+            copiar(ctx, eb, "cam/SELECTOR_JP.bin", 0x0891E7C0); // salta huecos, muertos y otras zonas
             libre(eb, 0x0891E320 + 1044, 12); // el código copia 1056 bytes
 
             // puente del giro: si el interruptor está apagado, hace lo que hacía el juego

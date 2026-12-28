@@ -383,8 +383,8 @@ public class MainActivity extends Activity {
         // Mods
         panelMods = tarjeta();
         panelMods.addView(texto("File Replacer", 15, cTexto, true));
-        add(panelMods, texto(Idioma.t("Añade archivos con el nombre original del juego (por ejemplo f_reg007.pac). Abajo puedes desactivarlos o borrarlos.",
-                "Add files with their original game name (for example f_reg007.pac). Below you can disable or delete them."), 12, cSub, false), 2);
+        add(panelMods, texto(Idioma.t("Añade archivos con el nombre original del juego (por ejemplo f_reg007.pac), o un .zip con varios archivos o plugins. Abajo puedes desactivarlos o borrarlos.",
+                "Add files with their original game name (for example f_reg007.pac), or a .zip with several files or plugins. Below you can disable or delete them."), 12, cSub, false), 2);
         btnAnadir = botonPrimario(Idioma.t("Añadir mod", "Add mod"));
         btnAnadir.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -1024,8 +1024,48 @@ public class MainActivity extends Activity {
             }
             byte[] tabla = leerTabla(nat);
 
+            // los .zip se abren aquí: sus archivos entran en la lista y los plugins van a PSP/PLUGINS
+            List<Uri> origenes = new ArrayList<>();
+            List<String> nombres = new ArrayList<>();
+            List<Long> tamanos = new ArrayList<>();
+            List<File> temporales = new ArrayList<>();
+            java.util.Set<String> puestos = new java.util.LinkedHashSet<>();
+            java.util.Set<String> malos = new java.util.LinkedHashSet<>();
             for (Uri u : uris) {
                 String nombre = nombreDe(u);
+                if (nombre == null || !nombre.toLowerCase(Locale.ROOT).endsWith(".zip")) {
+                    origenes.add(u);
+                    nombres.add(nombre);
+                    tamanos.add(tamanoDe(u));
+                    continue;
+                }
+                decir(tvMods, Idioma.t("Abriendo ", "Opening ") + nombre + " ...");
+                try {
+                    for (ZipMods.Archivo a : ZipMods.abrir(() -> getContentResolver().openInputStream(u), nombre, getCacheDir())) {
+                        temporales.add(a.temporal);
+                        if (a.plugin != null) {
+                            if (copiarPlugin(a)) {
+                                puestos.add(a.plugin);
+                            } else {
+                                malos.add(a.plugin);
+                            }
+                            continue;
+                        }
+                        String min = a.ruta.toLowerCase(Locale.ROOT);
+                        // del zip solo se toman .pac y nombres del juego; los léeme e imágenes se ignoran
+                        if (min.endsWith(".pac") || minusculaAId.containsKey(min)) {
+                            origenes.add(Uri.fromFile(a.temporal));
+                            nombres.add(a.ruta);
+                            tamanos.add(a.temporal.length());
+                        }
+                    }
+                } catch (Exception e) {
+                    fallos.add(nombre);
+                }
+            }
+
+            for (int i = 0; i < origenes.size(); i++) {
+                String nombre = nombres.get(i);
                 String id = null;
                 if (nombre != null) {
                     id = nombreAId.get(nombre);
@@ -1039,7 +1079,7 @@ public class MainActivity extends Activity {
                 }
                 decir(tvMods, Idioma.t("Copiando ", "Copying ") + nombre + " ...");
                 try {
-                    if (copiarConCabecera(u, nat, id, tamanoDe(u))) {
+                    if (copiarConCabecera(origenes.get(i), nat, id, tamanos.get(i))) {
                         int n = Integer.parseInt(id);
                         if (n >= 0 && n < TAM_FILE_BIN * 8) {
                             tabla[n / 8] |= (byte) (1 << (n % 8));
@@ -1051,6 +1091,9 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     fallos.add(nombre);
                 }
+            }
+            for (File t : temporales) {
+                t.delete();
             }
 
             boolean tablaOk = escribir(nat, "FILE.BIN", tabla);
@@ -1069,6 +1112,15 @@ public class MainActivity extends Activity {
             if (activado) {
                 sb.append(Idioma.t("\nFile Replacer activado.", "\nFile Replacer enabled."));
             }
+            puestos.removeAll(malos);
+            if (!puestos.isEmpty()) {
+                sb.append(Idioma.t("\nPlugins instalados: ", "\nPlugins installed: ")).append(TextUtils.join(", ", puestos));
+                sb.append(Idioma.t("\nEn PPSSPP activa Ajustes > Sistema > Activar plugins y reinicia el juego.",
+                        "\nIn PPSSPP turn on Settings > System > Enable plugins and restart the game."));
+            }
+            if (!malos.isEmpty()) {
+                sb.append(Idioma.t("\nPlugins con error: ", "\nPlugins with errors: ")).append(TextUtils.join(", ", malos));
+            }
             if (!noReconocidos.isEmpty()) {
                 sb.append(Idioma.t("\nNo reconocidos (el nombre debe ser el original del juego): ", "\nNot recognized (use the original game name): "));
                 sb.append(TextUtils.join(", ", noReconocidos));
@@ -1081,8 +1133,21 @@ public class MainActivity extends Activity {
                 tvMods.setText(msg);
                 actualizarBotonesOpciones();
                 refrescarMods();
+                refrescarPlugins();
             });
         }).start();
+    }
+
+    /** Copia un archivo de un plugin a PSP/PLUGINS/<plugin>/, creando las carpetas que falten. */
+    private boolean copiarPlugin(ZipMods.Archivo a) {
+        String[] partes = ("PLUGINS/" + a.plugin + "/" + a.ruta).split("/");
+        DocumentFile dir = psp;
+        for (int i = 0; i < partes.length - 1 && dir != null; i++) {
+            DocumentFile hijo = dir.findFile(partes[i]);
+            dir = hijo != null ? hijo : dir.createDirectory(partes[i]);
+        }
+        byte[] datos = leerTodo(Uri.fromFile(a.temporal), Integer.MAX_VALUE);
+        return dir != null && datos != null && escribir(dir, partes[partes.length - 1], datos);
     }
 
     private byte[] leerTabla(DocumentFile nat) {
@@ -1222,6 +1287,46 @@ public class MainActivity extends Activity {
                 Idioma.t("Muestra el filo de tu arma para saber cuándo afilar.", "Shows your weapon sharpness so you know when to whet."));
         plugin("PartBreakerNotifier", "part_breaker_notifier.prx", Idioma.t("Aviso de partes rotas", "Part break notifier"),
                 Idioma.t("Te avisa en pantalla cuando rompes una parte o cortas la cola.", "Tells you on screen when you break a part or cut the tail."));
+        otrosPlugins();
+    }
+
+    /** Muestra las demás carpetas de PSP/PLUGINS cuyo plugin.ini las activa para la versión japonesa. */
+    private void otrosPlugins() {
+        DocumentFile plugins = psp.findFile("PLUGINS");
+        if (plugins == null) {
+            return;
+        }
+        for (DocumentFile dir : plugins.listFiles()) {
+            String carpeta = dir.getName();
+            if (!dir.isDirectory() || carpeta == null || carpeta.equals("EffectTimers")
+                    || carpeta.equals("SharpnessIndicator") || carpeta.equals("PartBreakerNotifier")
+                    || !esParaJapones(dir)) {
+                continue;
+            }
+            add(listaPlugins, texto(carpeta + "  \u2713", 15, cTexto, true), 16);
+            Button q = chico(Idioma.t("Quitar", "Remove"));
+            q.setOnClickListener(v -> dialogo()
+                    .setTitle(Idioma.t("¿Quitar ", "Remove ") + carpeta + "?")
+                    .setPositiveButton(Idioma.t("Quitar", "Remove"), (d, w) -> {
+                        if (!dir.delete()) {
+                            Toast.makeText(this, Idioma.t("No se pudo quitar.", "Could not remove."), Toast.LENGTH_LONG).show();
+                        }
+                        refrescarPlugins();
+                    })
+                    .setNegativeButton(Idioma.t("Cancelar", "Cancel"), null)
+                    .show());
+            add(listaPlugins, q, 6);
+        }
+    }
+
+    private boolean esParaJapones(DocumentFile dir) {
+        for (DocumentFile f : dir.listFiles()) {
+            if ("plugin.ini".equalsIgnoreCase(f.getName())) {
+                byte[] datos = leerTodo(f.getUri(), 65536);
+                return datos != null && PluginIni.esParaJapones(new String(datos, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        }
+        return false;
     }
 
     private void plugin(String carpeta, String prx, String titulo, String desc) {
