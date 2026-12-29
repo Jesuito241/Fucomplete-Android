@@ -494,6 +494,25 @@ public class MainActivity extends Activity {
         filaI.addView(bEsp, lpE);
         add(p, filaI, 4);
 
+        final android.content.SharedPreferences mej = getSharedPreferences("mejoras", MODE_PRIVATE);
+        add(p, texto(Idioma.t("Extras (elige antes de parchear)", "Extras (choose before patching)"), 13, cTexto, false), 8);
+        String[][] extrasIso = {
+                {"box999", Idioma.t("Cofre de 999 espacios", "999-slot item box"),
+                        Idioma.t("Queda fijo en la ISO. Si después usas una ISO sin esto con la misma partida, podrías perder objetos: haz copia de tu partida.",
+                                "Permanent in the ISO. If you later use an ISO without it on the same save, you could lose items: back up your save.")},
+                {"nodos", Idioma.t("Indicadores de puntos de recolección", "Gathering node indicators"),
+                        Idioma.t("Marca en pantalla dónde recolectar. No actives además su truco CWCheat.",
+                                "Marks gathering spots on screen. Do not also enable its CWCheat code.")}};
+        for (final String[] x : extrasIso) {
+            android.widget.CheckBox c = new android.widget.CheckBox(this);
+            c.setText(x[1]);
+            c.setTextColor(cTexto);
+            c.setChecked(mej.getBoolean(x[0], false));
+            c.setOnCheckedChangeListener((v, on) -> mej.edit().putBoolean(x[0], on).apply());
+            add(p, c, 4);
+            add(p, texto(x[2], 12, cSub, false), 0);
+        }
+
         btnElegirSalida = boton(Idioma.t("2. Elegir dónde guardar", "2. Choose where to save"));
         btnElegirSalida.setAllCaps(false);
         btnElegirSalida.setOnClickListener(v -> elegirSalida());
