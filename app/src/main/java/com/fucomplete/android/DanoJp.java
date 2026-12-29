@@ -24,6 +24,8 @@ final class DanoJp {
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
             // vida del monstruo: se encadena al final del dibujo del daño (CONFIG.BIN, posición 0x3E)
             copiar(ctx, eb, "dano/HP_JP.bin", 0x0891DE20);
+            // arma el texto "nombre vida/maximo" sin pasar por el %s/%d del juego (crasheaba)
+            copiar(ctx, eb, "dano/HP_TEXT_JP.bin", 0x0891E040);
             cambiar(eb, 0x0891DD68, 0x0A210776, 0x0A247788); // j 0x08841DD8 -> j 0x0891DE20
             f.seek(loc[0]);
             f.write(eb);
