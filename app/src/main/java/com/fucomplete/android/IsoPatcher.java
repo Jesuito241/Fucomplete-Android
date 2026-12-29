@@ -242,19 +242,7 @@ final class IsoPatcher {
 
             pasos.siguiente(Idioma.t("Preparando números de daño", "Preparing upgrades"));
             android.content.SharedPreferences mej = ctx.getSharedPreferences("mejoras", Context.MODE_PRIVATE);
-            if (mej.getBoolean("box999", false)) {
-                File px = new File(trabajo, "box999.xdelta");
-                try (InputStream in = ctx.getAssets().open("mods/BOX999.xdelta");
-                     OutputStream o = new FileOutputStream(px)) {
-                    byte[] buf = new byte[4096];
-                    for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
-                }
-                File sal = new File(trabajo, "box999.iso");
-                ejecutarXdelta(fucIso, px, sal, fucIso.length(), trabajo, e, "");
-                borrar(fucIso);
-                borrar(px);
-                fucIso = sal;
-            }
+            if (mej.getBoolean("box999", false)) Cofre999.aplicar(fucIso);
             if (mej.getBoolean("nodos", false)) ModsJp.nodos(ctx, fucIso);
             DanoJp.aplicar(ctx, fucIso);
             CamaraJp.aplicar(ctx, fucIso);
