@@ -21,8 +21,6 @@ import java.io.File;
 public class PatchService extends Service {
 
     static final String EXTRA_ISO = "iso";
-    static final String EXTRA_PARCHE = "parche";
-    static final String EXTRA_NOMBRE_PARCHE = "nombreParche";
     static final String EXTRA_SALIDA = "salida";
     static final String EXTRA_EXTRAS = "extras";
     static final String EXTRA_EXTRAS_NOMBRES = "extrasNombres";
@@ -69,9 +67,6 @@ public class PatchService extends Service {
         corriendo = true;
 
         final Uri iso = Uri.parse(intent.getStringExtra(EXTRA_ISO));
-        final String textoParche = intent.getStringExtra(EXTRA_PARCHE);
-        final Uri parche = textoParche == null ? null : Uri.parse(textoParche);
-        final String nombreParche = intent.getStringExtra(EXTRA_NOMBRE_PARCHE);
         final Uri salida = Uri.parse(intent.getStringExtra(EXTRA_SALIDA));
         final java.util.List<Uri> extras = new java.util.ArrayList<>();
         final java.util.List<String> nombresExtras = new java.util.ArrayList<>();
@@ -119,7 +114,7 @@ public class PatchService extends Service {
             public void run() {
                 String res;
                 try {
-                    res = IsoPatcher.parchear(PatchService.this, iso, parche, nombreParche, extras, nombresExtras, salida, trabajo, escucha);
+                    res = IsoPatcher.parchear(PatchService.this, iso, extras, nombresExtras, salida, trabajo, escucha);
                 } catch (Throwable t) {
                     String m = t.getMessage();
                     res = "Error: " + (m == null ? t.getClass().getSimpleName() : m);

@@ -32,7 +32,6 @@
             android:name=".PatchService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-        <activity android:name=".EuropaActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>
 
 </manifest>

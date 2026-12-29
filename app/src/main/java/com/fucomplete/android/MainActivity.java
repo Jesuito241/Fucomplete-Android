@@ -55,10 +55,8 @@ public class MainActivity extends Activity {
     private static final int REQ_CARPETA = 1;
     private static final int REQ_MODS = 2;
     private static final int REQ_ISO = 3;
-    private static final int REQ_PARCHE = 4;
     private static final int REQ_SALIDA = 5;
     private static final int REQ_NOTI = 6;
-    private static final int REQ_EXTRAS = 7;
     private static final int TAM_FILE_BIN = 826;
     // Archivos que crea el propio juego (audio Dos): no se ofrecen para quitar.
     private static final String[] PROTEGIDOS = {"6552", "6553", "6554", "6555", "6566", "6571"};
@@ -87,14 +85,11 @@ public class MainActivity extends Activity {
     private Button[] btnOpcion;
 
     // Pestana ISO
-    private Button btnElegirIso, btnElegirParche, btnElegirSalida, btnParchear, btnLimpiar;
-    private Button btnElegirExtras, btnQuitarExtras;
-    private TextView tvIso, tvParche, tvSalida, tvEtapa, tvExtras;
+    private Button btnElegirIso, btnElegirSalida, btnParchear, btnLimpiar;
+    private TextView tvIso, tvSalida, tvEtapa;
     private ProgressBar barra;
-    private Uri isoUri, parcheUri, salidaUri;
-    private String isoNombre, parcheNombre;
-    private final List<Uri> extrasUris = new ArrayList<>();
-    private final List<String> extrasNombres = new ArrayList<>();
+    private Uri isoUri, salidaUri;
+    private String isoNombre;
     private boolean esperandoPermisoNoti = false;
     private boolean ultimoOcupado = false;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -254,14 +249,6 @@ public class MainActivity extends Activity {
             recordar(isoUri);
             guardarSelecciones();
             actualizarPasosIso();
-        } else if (requestCode == REQ_PARCHE) {
-            parcheUri = data.getData();
-            parcheNombre = nombreDe(parcheUri);
-            recordar(parcheUri);
-            guardarSelecciones();
-            actualizarPasosIso();
-        } else if (requestCode == REQ_EXTRAS) {
-            elegidosExtras(data);
         } else if (requestCode == REQ_SALIDA) {
             salidaUri = data.getData();
             recordar(salidaUri);
@@ -289,7 +276,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.3 HV", 12, cSub, false));
+        titulos.addView(texto("Android v1.4-HV", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
@@ -472,8 +459,6 @@ public class MainActivity extends Activity {
         tvIso = texto("", 12, cSub, false);
         add(p, tvIso, 4);
 
-        btnElegirParche = boton("");
-        tvParche = texto("", 12, cSub, false);
         add(p, texto(Idioma.t("Idioma del juego", "Game language"), 13, cTexto, false), 8);
         LinearLayout filaI = fila();
         final Button bIng = chico("English");
@@ -648,10 +633,8 @@ public class MainActivity extends Activity {
     private void actualizarPasosIso() {
         boolean ocupado = PatchState.ejecutando;
         tvIso.setText(isoUri == null ? Idioma.t("Sin elegir", "Not chosen") : "ISO: " + isoNombre);
-        tvParche.setText(parcheUri == null ? Idioma.t("Automático: se descarga de la página oficial", "Automatic: downloaded from the official page") : Idioma.t("Parche: ", "Patch: ") + parcheNombre);
         tvSalida.setText(salidaUri == null ? Idioma.t("Sin elegir", "Not chosen") : Idioma.t("Se guardará como un archivo nuevo (elegido)", "Will be saved as a new file (chosen)"));
         habilitar(btnElegirIso, !ocupado);
-        habilitar(btnElegirParche, !ocupado);
         habilitar(btnElegirSalida, !ocupado);
         habilitar(btnLimpiar, !ocupado);
         habilitar(btnParchear, !ocupado && isoUri != null && salidaUri != null);
@@ -704,8 +687,6 @@ public class MainActivity extends Activity {
         tvEtapa.setText(Idioma.t("Empezando...", "Starting..."));
         Intent i = new Intent(this, PatchService.class);
         i.putExtra(PatchService.EXTRA_ISO, isoUri.toString());
-        i.putExtra(PatchService.EXTRA_PARCHE, (String) null);
-        i.putExtra(PatchService.EXTRA_NOMBRE_PARCHE, parcheNombre);
         i.putExtra(PatchService.EXTRA_SALIDA, salidaUri.toString());
         List<String> ue = new ArrayList<>();
         List<String> ne = new ArrayList<>();
@@ -761,79 +742,16 @@ public class MainActivity extends Activity {
         prefs.edit()
                 .putString("iso", isoUri == null ? null : isoUri.toString())
                 .putString("isoNombre", isoNombre)
-                .putString("parche", parcheUri == null ? null : parcheUri.toString())
-                .putString("parcheNombre", parcheNombre)
                 .putString("salida", salidaUri == null ? null : salidaUri.toString())
-                .putString("extras", unir(extrasUris))
-                .putString("extrasNombres", TextUtils.join("\n", extrasNombres))
                 .apply();
     }
 
     private void cargarSelecciones() {
         String a = prefs.getString("iso", null);
-        String b = prefs.getString("parche", null);
         String c = prefs.getString("salida", null);
         isoUri = a == null ? null : Uri.parse(a);
-        parcheUri = b == null ? null : Uri.parse(b);
         salidaUri = c == null ? null : Uri.parse(c);
         isoNombre = prefs.getString("isoNombre", null);
-        parcheNombre = prefs.getString("parcheNombre", null);
-        extrasUris.clear();
-        extrasNombres.clear();
-        String e1 = prefs.getString("extras", "");
-        String e2 = prefs.getString("extrasNombres", "");
-        if (e1 != null && !e1.isEmpty()) {
-            String[] us = e1.split("\n");
-            String[] ns = e2 == null ? new String[0] : e2.split("\n");
-            for (int k = 0; k < us.length; k++) {
-                extrasUris.add(Uri.parse(us[k]));
-                extrasNombres.add(k < ns.length ? ns[k] : "extra");
-            }
-        }
-    }
-
-    private String unir(List<Uri> lista) {
-        StringBuilder sb = new StringBuilder();
-        for (Uri u : lista) {
-            if (sb.length() > 0) {
-                sb.append('\n');
-            }
-            sb.append(u.toString());
-        }
-        return sb.toString();
-    }
-
-    /** Guarda los parches extra elegidos, ordenados por nombre (se aplican en ese orden). */
-    private void elegidosExtras(Intent data) {
-        List<Uri> uris = new ArrayList<>();
-        ClipData clip = data.getClipData();
-        if (clip != null) {
-            for (int i = 0; i < clip.getItemCount(); i++) {
-                uris.add(clip.getItemAt(i).getUri());
-            }
-        } else if (data.getData() != null) {
-            uris.add(data.getData());
-        }
-        List<String[]> pares = new ArrayList<>();
-        for (Uri u : uris) {
-            String n = nombreDe(u);
-            recordar(u);
-            pares.add(new String[]{n == null ? "extra" : n, u.toString()});
-        }
-        java.util.Collections.sort(pares, new java.util.Comparator<String[]>() {
-            @Override
-            public int compare(String[] a, String[] b) {
-                return a[0].compareToIgnoreCase(b[0]);
-            }
-        });
-        extrasUris.clear();
-        extrasNombres.clear();
-        for (String[] par : pares) {
-            extrasNombres.add(par[0]);
-            extrasUris.add(Uri.parse(par[1]));
-        }
-        guardarSelecciones();
-        actualizarPasosIso();
     }
 
     // ------------------------------------------------------------------
@@ -964,17 +882,10 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    private void apagarVida() {
-        if (Edicion.SIN_VIDA && config.length > Edicion.OFFSET_VIDA) {
-            config[Edicion.OFFSET_VIDA] = 0;
-        }
-    }
-
     private void guardarAjustes() {
         if (fucdat == null) {
             return;
         }
-        apagarVida();
         if (escribir(fucdat, "CONFIG.BIN", config)) {
             tvAjustes.setText(Idioma.t("Ajustes guardados en CONFIG.BIN.", "Saved to CONFIG.BIN. Restart the game."));
         } else {
@@ -1108,7 +1019,6 @@ public class MainActivity extends Activity {
             boolean activado = false;
             if (ok > 0 && config.length > 0x10 && config[0x10] != 1) {
                 config[0x10] = 1;
-                apagarVida();
                 activado = escribir(fucdat, "CONFIG.BIN", config);
             }
 

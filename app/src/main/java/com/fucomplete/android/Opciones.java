@@ -10,20 +10,7 @@ final class Opciones {
     }
 
     static Opcion[] lista() {
-        java.util.List<Opcion> r = new java.util.ArrayList<>();
-        for (Opcion o : todas()) {
-            if (!(Edicion.SIN_VIDA && o.offset == Edicion.OFFSET_VIDA)) r.add(o);
-        }
-        return r.toArray(new Opcion[0]);
-    }
-
-    private static Opcion[] todas() {
         return new Opcion[]{
-        new Opcion(0x3E,
-            Idioma.t("Vida del monstruo", "Monster health"),
-            Idioma.t("Escribe en pantalla el nombre y la vida de un monstruo grande. Se pone en rojo cuando le queda poca. Apaga el truco CWCheat de HP.", "Shows the name and health of one large monster. Turns red when it is low. Turn off the HP CWCheat."),
-            new String[]{Idioma.t("Desactivar", "Off"), Idioma.t("Activar", "On")},
-            new byte[][]{{(byte) 0x00}, {(byte) 0x01}}),
         new Opcion(0x3F,
             Idioma.t("Números de daño", "Damage numbers"),
             Idioma.t("Cada vez que golpeas, aparece sobre el monstruo cuánto daño hiciste.", "Every hit shows how much damage you dealt over the monster."),
