@@ -1,98 +1,35 @@
-# Fucomplete Android
-Aaah la Famosa FUcomplete ese parche que estaba únicamente en inglés ahora también en español y trayendo la Fuctool para móviles con la comodidad para la interfaz móviles y configurar el Config.bin desde la app
+# FUComplete Android — v1.1
 
-## ¿Que trae de nuevo?
+App sencilla (fondo negro, con botón para cambiar a tema oscuro) con tres pestañas:
 
-1: Idioma en español
+1. **ISO**: parchea la ISO japonesa de Monster Hunter Portable 2nd G (UMD o PSN) con FUComplete.
+   También acepta la ISO de FUComplete 1.4.0 en inglés (MD5 `e24eef00987be415166ca49dec7446c7`).
+   Sigue los pasos de FUCTool: comprueba el MD5, aplica `compat.xdelta` si la ISO es de UMD,
+   descifra `DATA.BIN` dentro de la ISO, aplica `FUC.xdelta` y comprueba el resultado.
+   FUComplete no va incluido en la app: se descarga solo de las publicaciones oficiales
+   (github.com/FUComplete/Patch), o se puede elegir el zip a mano.
+   Admite parches extra en formato .xdelta (por ejemplo el español), que se aplican después de FUComplete.
+2. **Ajustes**: edita `CONFIG.BIN` de FUComplete (FoV, minimapa, Audio Dos, cuerno de caza, etc.).
+   El parcheo corre en un servicio en primer plano: muestra una notificación con el paso ("Paso 2 de 5")
+   y el progreso, y sigue aunque salgas de la app o cambies de pantalla.
+3. **Mods**: File Replacer. Copia los archivos a `NATIVEPSP/` con su número (`filelist.csv`),
+   les añade la cabecera de tamaño y actualiza `FILE.BIN`.
 
-2: Nuevas mejoras de vida como ver la vida del monstruo, Fijar al monstruo en combate y ver cuanto daño recibe de parte del jugador (estos cambios deben ser activados a mano)
+Ajustes y Mods trabajan sobre `PSP/SAVEDATA/FUCDAT` de PPSSPP. El juego debe abrirse una vez para que cree esa carpeta.
 
-3: Plugins ya cargados para agregar y mejorar la experiencia visual (esto cambios deben ser activados a mano en la sección de mejoras).
+## Compatibilidad
+El APK de GitHub Actions es universal para ARM e incluye las bibliotecas nativas de xdelta3
+para `arm64-v8a` (64 bits) y `armeabi-v7a` (32 bits). Mantiene `minSdk 24` (Android 7.0).
 
-4: Modloader con la capacidad de montar los plugins automáticamente en la carpeta psp/plugins.
+## Compilar
+Sube todo el contenido a un repositorio de GitHub. En **Actions** se ejecuta "Compilar APK":
+descarga el código de xdelta3 (motor nativo para aplicar los parches), compila la app y deja
+`FUComplete-Android-1.1-ARM64-ARM32` (contiene `app-debug.apk` con ambas ABI ARM).
 
-## ¿Como se usa?
+## Licencias
+- Lógica basada en FUCTool y mhef/mhff (GPLv3): este proyecto debe publicarse bajo GPLv3.
+- xdelta3 (Apache 2.0) se descarga en la compilación.
+- XZ for Java (dominio público).
 
-1: Primero descargará lq fucomplete sola
-
-2: Carga tu copia de la ISO MHP2G Japonesa original (o la ISO de la Fucomplete)
-
-3: Selecciónar el idioma y ¡A Parchear!
-
-4: En la sección de mejoras activar lo que quieras y entrar a la información de la app de PPSPP y forzar la detención para que los cambió se afectuen correctamente
-
-## Agradecimientos
-
-Esta app no existiría sin el trabajo de otras personas.
-
-### FUComplete
-Gracias al equipo de [FUComplete](https://fucomplete.github.io/), y en especial a IncognitoMan, por el parche, la traducción al inglés y las mejoras de calidad de vida.
-
-Gracias también a quienes aparecen en sus créditos: Hario, Rozalin, ShadyFigure, Codestation, Svanheulen, AsteriskAmpersand, Yuzucchi, SilverJolteon, Kurogami2134, sus testers y el Discord de MH Modding.
-
-### FUCTool
-Esta app adapta a Android la lógica de [FUCTool](https://github.com/FUComplete/FUCTool), la herramienta oficial de FUComplete, publicada bajo GPLv3.
-
-### Mejoras y plugins
-- [pggkun](https://github.com/pggkun): números de daño ([mhfu_damage_numbers](https://github.com/pggkun/mhfu_damage_numbers)) y cámara de objetivo ([mhfu_target_camera](https://github.com/pggkun/mhfu_target_camera), basada en el trabajo de Kurogami2134).
-- Romuleto: plugins.
-
-### Herramientas y librerías
-- [mhef y mhff](https://github.com/svanheulen), de Svanheulen (GPLv3).
-- [xdelta3](https://github.com/jmacd/xdelta), de Joshua MacDonald (Apache 2.0).
-- XZ for Java, de Lasse Collin.
-
-## Licencia
-FUComplete Android se distribuye bajo la licencia [GPLv3](LICENSE). Es una versión para Android, modificada y adaptada, basada en FUCTool. Los componentes de terceros pertenecen a sus autores.
-
-## Aviso
-Proyecto de fans, no oficial y sin relación con Capcom, Sony ni el equipo de FUComplete. No incluye el juego: cada persona debe usar su propia copia.
-
-Desarrollado por **Jesuito241** (ZaxProject Community).
-
-# FUComplete Android
-
-Ahh, the famous FUComplete! The patch that was only available in English now comes in Spanish too, and it brings FUCTool to mobile, with a touch-friendly interface and the ability to configure `CONFIG.BIN` right from the app.
-
-## What's new?
-
-1. Spanish language.
-2. New quality of life features: see the monster's health, lock the camera onto the monster during combat, and see how much damage you deal to it (these must be enabled manually).
-3. Built-in plugins that add to and improve the visual experience (these must be enabled manually in the upgrades section).
-4. A modloader that can automatically install plugins into the `PSP/PLUGINS` folder.
-
-## How to use it
-
-1. On first launch, the app downloads FUComplete by itself (internet connection required).
-2. Load your own copy of the original Japanese MHP2G ISO, or an unmodified English FUComplete 1.4.0 ISO.
-3. Choose your language and start patching!
-4. Enable whatever you like in the upgrades section. Then open Android's app info for PPSSPP and tap **Force stop** so the changes take effect.
-
-## Acknowledgements
-
-This app would not exist without the work of other people.
-
-### FUComplete
-Thanks to the [FUComplete](https://fucomplete.github.io/) team, especially IncognitoMan, for the patch, the English translation and the quality of life features.
-
-Thanks also to everyone in their credits: Hario, Rozalin, ShadyFigure, Codestation, Svanheulen, AsteriskAmpersand, Yuzucchi, SilverJolteon, Kurogami2134, their testers and the MH Modding Discord.
-
-### FUCTool
-This app adapts to Android the logic of [FUCTool](https://github.com/FUComplete/FUCTool), FUComplete's official tool, released under GPLv3.
-
-### Upgrades and plugins
-- [pggkun](https://github.com/pggkun): damage numbers ([mhfu_damage_numbers](https://github.com/pggkun/mhfu_damage_numbers)) and target camera ([mhfu_target_camera](https://github.com/pggkun/mhfu_target_camera), based on Kurogami2134's work).
-- Romuleto: plugins.
-
-### Tools and libraries
-- [mhef and mhff](https://github.com/svanheulen) by Svanheulen (GPLv3).
-- [xdelta3](https://github.com/jmacd/xdelta) by Joshua MacDonald (Apache 2.0).
-- XZ for Java by Lasse Collin.
-
-## License
-FUComplete Android is distributed under the [GPLv3](LICENSE) license. It is a modified Android adaptation based on FUCTool. Third-party components belong to their respective authors.
-
-## Disclaimer
-This is an unofficial fan project, not affiliated with Capcom, Sony or the FUComplete team. The game is not included: you must use your own copy.
-
-Developed by **Jesuito241** (ZaxProject Community).
+## Créditos
+Desarrollador: Jesuito241 (ZaxProject Community). Gracias al equipo de FUComplete y a Romuleto (plugins).

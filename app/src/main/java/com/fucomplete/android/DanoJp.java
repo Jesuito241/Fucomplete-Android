@@ -23,8 +23,21 @@ final class DanoJp {
             cambiar(eb, 0x08841DD0, 0x0E209BC9, 0x0A247780);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
             // vida del monstruo: se encadena al final del dibujo del daño (CONFIG.BIN, posición 0x3E)
-            copiar(ctx, eb, "dano/HP_JP.bin", 0x0891DE20);
-            cambiar(eb, 0x0891DD68, 0x0A210776, 0x0A247788); // j 0x08841DD8 -> j 0x0891DE20
+            if (!Edicion.SIN_VIDA) {
+                copiar(ctx, eb, "dano/HP_JP.bin", 0x0891DE20);
+                cambiar(eb, 0x0891DD68, 0x0A210776, 0x0A247788); // j 0x08841DD8 -> j 0x0891DE20
+            }
+            // criticos en rojo: el color 5 pasa a ser 2 (rojo)
+            cambiar(eb, 0x0891D9E0, 0x341B0005, 0x341B0002);
+            // no dibujar numeros que quedan detras de la camara (salian reflejados en otra direccion)
+            int[] filtro = {
+                0x63BB3858,             // division de x (la que se quito abajo)
+                0x4869003B,             // mfv t1, w
+                0x1920FFC0, 0,          // blez t1: saltar este numero
+                0x0A247708, 0           // volver a 0x0891DC20
+            };
+            for (int k = 0; k < filtro.length; k++) cambiar(eb, 0x0891DDD8 + 4 * k, 0, filtro[k]);
+            cambiar(eb, 0x0891DC18, 0x63BB3858, 0x0A247776); // j 0x0891DDD8
             f.seek(loc[0]);
             f.write(eb);
         }

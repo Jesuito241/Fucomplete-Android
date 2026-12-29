@@ -10,6 +10,14 @@ final class Opciones {
     }
 
     static Opcion[] lista() {
+        java.util.List<Opcion> r = new java.util.ArrayList<>();
+        for (Opcion o : todas()) {
+            if (!(Edicion.SIN_VIDA && o.offset == Edicion.OFFSET_VIDA)) r.add(o);
+        }
+        return r.toArray(new Opcion[0]);
+    }
+
+    private static Opcion[] todas() {
         return new Opcion[]{
         new Opcion(0x3E,
             Idioma.t("Vida del monstruo", "Monster health"),

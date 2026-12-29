@@ -2,7 +2,7 @@ name: Compilar FUComplete Mobile
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, hv ]
   workflow_dispatch:
 
 jobs:

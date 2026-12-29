@@ -289,7 +289,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.1", 12, cSub, false));
+        titulos.addView(texto("Android v1.1 HV", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
@@ -964,10 +964,17 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    private void apagarVida() {
+        if (Edicion.SIN_VIDA && config.length > Edicion.OFFSET_VIDA) {
+            config[Edicion.OFFSET_VIDA] = 0;
+        }
+    }
+
     private void guardarAjustes() {
         if (fucdat == null) {
             return;
         }
+        apagarVida();
         if (escribir(fucdat, "CONFIG.BIN", config)) {
             tvAjustes.setText(Idioma.t("Ajustes guardados en CONFIG.BIN.", "Saved to CONFIG.BIN. Restart the game."));
         } else {
@@ -1101,6 +1108,7 @@ public class MainActivity extends Activity {
             boolean activado = false;
             if (ok > 0 && config.length > 0x10 && config[0x10] != 1) {
                 config[0x10] = 1;
+                apagarVida();
                 activado = escribir(fucdat, "CONFIG.BIN", config);
             }
 
