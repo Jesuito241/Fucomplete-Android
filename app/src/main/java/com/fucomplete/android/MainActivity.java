@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.5-HV", 12, cSub, false));
+        titulos.addView(texto("Android v1.6-HV", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
@@ -353,6 +353,9 @@ public class MainActivity extends Activity {
         Button bTex = chico(Idioma.t("Instalar iconos", "Install icons"));
         bTex.setOnClickListener(v -> instalarIconos(bTex));
         add(tex, bTex, 8);
+        Button bQuitar = chico(Idioma.t("Quitar iconos", "Remove icons"));
+        bQuitar.setOnClickListener(v -> quitarIconos(bQuitar));
+        add(tex, bQuitar, 6);
         add(panelAjustes, tex, 12);
 
         LinearLayout juego = tarjeta();
@@ -1411,6 +1414,59 @@ public class MainActivity extends Activity {
                 } else {
                     dialogo().setTitle(Idioma.t("No se pudo instalar", "Could not install")).setMessage(fallo)
                             .setPositiveButton("OK", null).show();
+                }
+            });
+        }).start();
+    }
+
+    /** Borra solo lo que instaló esta app: sus líneas, sus 6 PNG y su carpeta si queda vacía. */
+    private void quitarIconos(final Button boton) {
+        if (psp == null) return;
+        habilitar(boton, false);
+        new Thread(() -> {
+            String error = null;
+            boolean habia = false;
+            try {
+                DocumentFile dir = buscar(psp, "TEXTURES");
+                DocumentFile juego = dir == null ? null : buscar(dir, "ULJM05500");
+                if (juego != null) {
+                    DocumentFile ini = buscar(juego, "textures.ini");
+                    if (ini != null) {
+                        byte[] b = leerTodo(ini.getUri(), 8 * 1024 * 1024);
+                        if (b == null || b.length >= 8 * 1024 * 1024) {
+                            throw new IOException(Idioma.t("No pude leer textures.ini.", "Could not read textures.ini."));
+                        }
+                        String antes = new String(b, "UTF-8");
+                        String nuevo = TexturasIni.quitar(antes);
+                        if (!nuevo.equals(antes)) {
+                            habia = true;
+                            if (!escribir(juego, ini.getName(), nuevo.getBytes("UTF-8"))) throw new IOException(ini.getName());
+                        }
+                    }
+                    DocumentFile iconos = buscar(juego, TexturasIni.CARPETA);
+                    if (iconos != null) {
+                        habia = true;
+                        for (int i = 1; i <= 6; i++) {
+                            DocumentFile png = buscar(iconos, "0" + i + ".png");
+                            if (png != null && !png.delete()) throw new IOException(png.getName());
+                        }
+                        if (iconos.listFiles().length == 0) iconos.delete();
+                    }
+                }
+            } catch (Exception e) {
+                error = e.getMessage();
+            }
+            final String fallo = error;
+            final boolean quitado = habia;
+            runOnUiThread(() -> {
+                habilitar(boton, true);
+                if (fallo != null) {
+                    dialogo().setTitle(Idioma.t("No se pudo quitar", "Could not remove")).setMessage(fallo)
+                            .setPositiveButton("OK", null).show();
+                } else if (quitado) {
+                    avisoReinicio(Idioma.t("Iconos quitados.", "Icons removed."));
+                } else {
+                    Toast.makeText(this, Idioma.t("No estaban instalados.", "They were not installed."), Toast.LENGTH_LONG).show();
                 }
             });
         }).start();

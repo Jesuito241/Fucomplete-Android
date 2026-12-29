@@ -14,6 +14,29 @@ final class TexturasIni {
             "00000000ce016a3830ba0418", "00000000d647f218988de085", "00000000ea98fcf415718085",
             "000000006b1d306c6ef914b7", "000000008bce426fd6440a2f", "0000000008032c5db408c2ad"};
 
+    /** Quita solo las líneas de estos iconos y reactiva las que se habían desactivado al instalarlos. */
+    static String quitar(String actual) {
+        String salto = actual.contains("\r\n") ? "\r\n" : "\n";
+        List<String> lineas = new ArrayList<>(Arrays.asList(actual.split("\r?\n", -1)));
+        List<String> quitadas = new ArrayList<>();
+        for (int i = lineas.size() - 1; i >= 0; i--) {
+            String l = lineas.get(i).trim();
+            int igual = l.indexOf('=');
+            if (l.startsWith("#") || igual < 0 || !l.substring(igual + 1).trim().startsWith(CARPETA + "/")) continue;
+            quitadas.add(l.substring(0, igual).trim().toLowerCase(Locale.ROOT));
+            lineas.remove(i);
+        }
+        for (int i = 0; i < lineas.size(); i++) {
+            String l = lineas.get(i);
+            int igual = l.indexOf('=');
+            if (l.startsWith("# ") && igual > 2
+                    && quitadas.contains(l.substring(2, igual).trim().toLowerCase(Locale.ROOT))) {
+                lineas.set(i, l.substring(2));
+            }
+        }
+        return String.join(salto, lineas);
+    }
+
     /**
      * Devuelve el textures.ini que hay que guardar, el mismo texto si ya estaba todo,
      * o null si el paquete instalado usa otro tipo de hash y estos iconos no funcionarían.

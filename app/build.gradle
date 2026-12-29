@@ -23,8 +23,8 @@ android {
         applicationId 'com.fucomplete.android'
         minSdk 24
         targetSdk 34
-        versionCode 8
-        versionName '1.5-HV'
+        versionCode 9
+        versionName '1.6-HV'
 
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
