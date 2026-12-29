@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.4-HV", 12, cSub, false));
+        titulos.addView(texto("Android v1.5-HV", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
@@ -345,6 +345,15 @@ public class MainActivity extends Activity {
         listaPlugins.setOrientation(LinearLayout.VERTICAL);
         add(vida, listaPlugins, 0);
         add(panelAjustes, vida, 0);
+
+        LinearLayout tex = tarjeta();
+        tex.addView(texto(Idioma.t("Iconos HD del mapa", "HD map icons"), 16, cTexto, true));
+        add(tex, texto(Idioma.t("Iconos de VTStudio. Se copian a PSP/TEXTURES/ULJM05500 sin borrar tus otras texturas. En PPSSPP activa Reemplazar texturas.",
+                "Icons by VTStudio. Copied to PSP/TEXTURES/ULJM05500 without deleting your other textures. Turn on Replace textures in PPSSPP."), 12, cSub, false), 4);
+        Button bTex = chico(Idioma.t("Instalar iconos", "Install icons"));
+        bTex.setOnClickListener(v -> instalarIconos(bTex));
+        add(tex, bTex, 8);
+        add(panelAjustes, tex, 12);
 
         LinearLayout juego = tarjeta();
         juego.addView(texto(Idioma.t("Mejoras del juego", "Game upgrades"), 16, cTexto, true));
@@ -425,8 +434,8 @@ public class MainActivity extends Activity {
                 .setMessage(Idioma.t("Desarrollador: Jesuito241\nDesarrollado por: ZaxProject Community\n\nGracias a FUComplete (github.com/FUComplete), y según sus créditos a: ",
                         "Developer: Jesuito241\nDeveloped by: ZaxProject Community\n\nThanks to FUComplete (github.com/FUComplete) and, per its credits, to: ")
                         + "Hairo, Rozalin, ShadyFigure, Codestation, Svanheulen, AsteriskAmpersand, Yuzucchi, SilverJolteon, Fallingferret, Abbanon, 6thQuill, RecitalMode, Mr.Madness, Silvris, Miralis, Dave uRrr, MHModding Discord & Capcom."
-                        + Idioma.t("\n\nPlugins: Romuleto\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nCámara de objetivo: mhfu_target_camera (su autor original)\nxdelta3 y XZ for Java",
-                        "\n\nPlugins: Romuleto\nDamage numbers: mhfu_damage_numbers (its original author)\nTarget camera: mhfu_target_camera (its original author)\nxdelta3 and XZ for Java"))
+                        + Idioma.t("\n\nPlugins: Romuleto\nIconos HD del mapa: VTStudio\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nCámara de objetivo: mhfu_target_camera (su autor original)\nxdelta3 y XZ for Java",
+                        "\n\nPlugins: Romuleto\nHD map icons: VTStudio\nDamage numbers: mhfu_damage_numbers (its original author)\nTarget camera: mhfu_target_camera (its original author)\nxdelta3 and XZ for Java"))
                 .setPositiveButton(Idioma.t("Abrir mi GitHub", "Open GitHub"), (d, w) -> {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Jesuito241")));
@@ -478,6 +487,17 @@ public class MainActivity extends Activity {
         lpE.leftMargin = dp(6);
         filaI.addView(bEsp, lpE);
         add(p, filaI, 4);
+
+        final android.content.SharedPreferences mej = getSharedPreferences("mejoras", MODE_PRIVATE);
+        add(p, texto(Idioma.t("Extras (elige antes de parchear)", "Extras (choose before patching)"), 13, cTexto, false), 8);
+        android.widget.CheckBox nodos = new android.widget.CheckBox(this);
+        nodos.setText(Idioma.t("Indicadores de puntos de recolección", "Gathering node indicators"));
+        nodos.setTextColor(cTexto);
+        nodos.setChecked(mej.getBoolean("nodos", false));
+        nodos.setOnCheckedChangeListener((v, on) -> mej.edit().putBoolean("nodos", on).apply());
+        add(p, nodos, 4);
+        add(p, texto(Idioma.t("Marca en pantalla dónde recolectar. No actives además su truco CWCheat.",
+                "Marks gathering spots on screen. Do not also enable its CWCheat code."), 12, cSub, false), 0);
 
         btnElegirSalida = boton(Idioma.t("2. Elegir dónde guardar", "2. Choose where to save"));
         btnElegirSalida.setAllCaps(false);
@@ -887,7 +907,8 @@ public class MainActivity extends Activity {
             return;
         }
         if (escribir(fucdat, "CONFIG.BIN", config)) {
-            tvAjustes.setText(Idioma.t("Ajustes guardados en CONFIG.BIN.", "Saved to CONFIG.BIN. Restart the game."));
+            tvAjustes.setText(Idioma.t("Ajustes guardados en CONFIG.BIN.", "Saved to CONFIG.BIN."));
+            avisoReinicio(Idioma.t("Mejoras guardadas.", "Upgrades saved."));
         } else {
             tvAjustes.setText(Idioma.t("No se pudo guardar CONFIG.BIN.", "Could not save CONFIG.BIN."));
         }
@@ -1047,11 +1068,13 @@ public class MainActivity extends Activity {
                 sb.append(Idioma.t("\nFallaron: ", "\nFailed: ")).append(TextUtils.join(", ", fallos));
             }
             final String msg = sb.toString();
+            final boolean cambio = ok > 0 || !puestos.isEmpty();
             runOnUiThread(() -> {
                 tvMods.setText(msg);
                 actualizarBotonesOpciones();
                 refrescarMods();
                 refrescarPlugins();
+                if (cambio) avisoReinicio(Idioma.t("Mods instalados.", "Mods installed."));
             });
         }).start();
     }
@@ -1187,6 +1210,8 @@ public class MainActivity extends Activity {
         }
         if (!escribir(nat, "FILE.BIN", tabla)) {
             tvMods.setText(Idioma.t("No se pudo actualizar FILE.BIN.", "Could not update FILE.BIN."));
+        } else {
+            avisoReinicio(Idioma.t("Mods actualizados.", "Mods updated."));
         }
         refrescarMods();
     }
@@ -1228,6 +1253,8 @@ public class MainActivity extends Activity {
                     .setPositiveButton(Idioma.t("Quitar", "Remove"), (d, w) -> {
                         if (!dir.delete()) {
                             Toast.makeText(this, Idioma.t("No se pudo quitar.", "Could not remove."), Toast.LENGTH_LONG).show();
+                        } else {
+                            avisoReinicio(Idioma.t("Plugin quitado.", "Plugin removed."));
                         }
                         refrescarPlugins();
                     })
@@ -1274,6 +1301,8 @@ public class MainActivity extends Activity {
                 DocumentFile d = plugins.findFile(carpeta);
                 if (d != null && !d.delete()) {
                     Toast.makeText(this, Idioma.t("No se pudo quitar.", "Could not remove."), Toast.LENGTH_LONG).show();
+                } else {
+                    avisoReinicio(Idioma.t("Plugin quitado.", "Plugin removed."));
                 }
                 refrescarPlugins();
             });
@@ -1306,9 +1335,115 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             ok = false;
         }
-        Toast.makeText(this, ok ? Idioma.t("Instalado. Reinicia el juego.", "Installed. Restart the game.")
-                : Idioma.t("No se pudo instalar.", "Could not install."), Toast.LENGTH_LONG).show();
+        if (ok) {
+            avisoReinicio(Idioma.t("Plugin instalado.", "Plugin installed."));
+        } else {
+            Toast.makeText(this, Idioma.t("No se pudo instalar.", "Could not install."), Toast.LENGTH_LONG).show();
+        }
         refrescarPlugins();
+    }
+
+    // ------------------------------------------------------------------
+    // Texturas (PSP/TEXTURES)
+    // ------------------------------------------------------------------
+    private DocumentFile buscar(DocumentFile dir, String nombre) {
+        for (DocumentFile f : dir.listFiles()) {
+            if (nombre.equalsIgnoreCase(f.getName())) return f;
+        }
+        return null;
+    }
+
+    private DocumentFile carpetaEn(DocumentFile dir, String nombre) throws IOException {
+        DocumentFile d = buscar(dir, nombre);
+        if (d == null) d = dir.createDirectory(nombre);
+        if (d == null || !d.isDirectory()) throw new IOException(nombre);
+        return d;
+    }
+
+    private void instalarIconos(final Button boton) {
+        if (psp == null) return;
+        habilitar(boton, false);
+        new Thread(() -> {
+            String error = null;
+            try {
+                DocumentFile juego = carpetaEn(carpetaEn(psp, "TEXTURES"), "ULJM05500");
+                if (buscar(juego, "textures.zip") != null) {
+                    throw new IOException(Idioma.t("Tus texturas están en textures.zip. Descomprímelo en la misma carpeta y vuelve a intentar.",
+                            "Your textures are in textures.zip. Unzip it in the same folder and try again."));
+                }
+                DocumentFile ini = buscar(juego, "textures.ini");
+                String antes = null;
+                if (ini != null) {
+                    byte[] b = leerTodo(ini.getUri(), 8 * 1024 * 1024);
+                    if (b == null || b.length >= 8 * 1024 * 1024) {
+                        throw new IOException(Idioma.t("No pude leer textures.ini.", "Could not read textures.ini."));
+                    }
+                    antes = new String(b, "UTF-8");
+                }
+                String nuevo = TexturasIni.fusionar(antes);
+                if (nuevo == null) {
+                    throw new IOException(Idioma.t("Tu paquete de texturas usa otro tipo de hash y estos iconos no funcionarían. No se cambió nada.",
+                            "Your texture pack uses another hash type, so these icons would not work. Nothing was changed."));
+                }
+                DocumentFile iconos = carpetaEn(juego, TexturasIni.CARPETA);
+                for (int i = 1; i <= 6; i++) {
+                    if (!escribir(iconos, "0" + i + ".png", asset("iconos_mapa/0" + i + ".png"))) {
+                        throw new IOException("0" + i + ".png");
+                    }
+                }
+                if (!nuevo.equals(antes)) {
+                    // copia del original, una sola vez
+                    if (antes != null && buscar(juego, "textures.ini.bak") == null
+                            && !escribir(juego, "textures.ini.bak", antes.getBytes("UTF-8"))) {
+                        throw new IOException("textures.ini.bak");
+                    }
+                    String nombre = ini == null ? "textures.ini" : ini.getName();
+                    if (!escribir(juego, nombre, nuevo.getBytes("UTF-8"))) throw new IOException(nombre);
+                }
+            } catch (Exception e) {
+                error = e.getMessage();
+            }
+            final String fallo = error;
+            runOnUiThread(() -> {
+                habilitar(boton, true);
+                if (fallo == null) {
+                    avisoReinicio(Idioma.t("Iconos instalados. Activa Reemplazar texturas en PPSSPP.", "Icons installed. Turn on Replace textures in PPSSPP."));
+                } else {
+                    dialogo().setTitle(Idioma.t("No se pudo instalar", "Could not install")).setMessage(fallo)
+                            .setPositiveButton("OK", null).show();
+                }
+            });
+        }).start();
+    }
+
+    /** Android deja PPSSPP vivo en memoria: hay que forzar su detención para que lea los cambios. */
+    private void avisoReinicio(String hecho) {
+        if (isDestroyed() || isFinishing()) return;
+        final List<String> instalados = new ArrayList<>();
+        for (String p : new String[]{"org.ppsspp.ppsspp", "org.ppsspp.ppssppgold"}) {
+            if (getPackageManager().getLaunchIntentForPackage(p) != null) instalados.add(p);
+        }
+        AlertDialog.Builder d = dialogo()
+                .setTitle(Idioma.t("Fuerza la detención de PPSSPP", "Force stop PPSSPP"))
+                .setMessage(hecho + "\n\n" + Idioma.t("Para que el cambio se aplique, abre la información de PPSSPP, toca Forzar detención y vuelve a abrir el juego.",
+                        "To apply the change, open PPSSPP app info, tap Force stop and start the game again."))
+                .setNegativeButton(Idioma.t("Cerrar", "Close"), null);
+        if (instalados.size() == 1) {
+            d.setPositiveButton(Idioma.t("Abrir información", "Open app info"), (a, w) -> infoApp(instalados.get(0)));
+        } else if (instalados.size() == 2) {
+            d.setPositiveButton("PPSSPP", (a, w) -> infoApp(instalados.get(0)));
+            d.setNeutralButton("PPSSPP Gold", (a, w) -> infoApp(instalados.get(1)));
+        }
+        d.show();
+    }
+
+    private void infoApp(String paquete) {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + paquete)));
+        } catch (Exception e) {
+            Toast.makeText(this, Idioma.t("No pude abrirla.", "Could not open it."), Toast.LENGTH_LONG).show();
+        }
     }
 
     private byte[] asset(String ruta) throws IOException {

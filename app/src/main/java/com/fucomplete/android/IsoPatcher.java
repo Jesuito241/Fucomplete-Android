@@ -238,6 +238,7 @@ final class IsoPatcher {
             fucIso = resultado;
 
             pasos.siguiente(Idioma.t("Preparando números de daño", "Preparing upgrades"));
+            if (ctx.getSharedPreferences("mejoras", Context.MODE_PRIVATE).getBoolean("nodos", false)) ModsJp.nodos(ctx, fucIso);
             DanoJp.aplicar(ctx, fucIso);
             CamaraJp.aplicar(ctx, fucIso);
 
