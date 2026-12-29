@@ -50,7 +50,7 @@ Proyecto de fans, no oficial y sin relación con Capcom, Sony ni el equipo de FU
 
 Desarrollado por **Jesuito241** (ZaxProject Community).
 
-# FUComplete Android
+# FUComplete Android-Exclusive for HV
 
 Ahh, the famous FUComplete! The patch that was only available in English now comes in Spanish too, and it brings FUCTool to mobile, with a touch-friendly interface and the ability to configure `CONFIG.BIN` right from the app.
 
