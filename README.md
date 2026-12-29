@@ -1,4 +1,4 @@
-# Fucomplete Android
+# Fucomplete Android-Exclusive for HV
 Aaah la Famosa FUcomplete ese parche que estaba únicamente en inglés ahora también en español y trayendo la Fuctool para móviles con la comodidad para la interfaz móviles y configurar el Config.bin desde la app
 
 ## ¿Que trae de nuevo?
