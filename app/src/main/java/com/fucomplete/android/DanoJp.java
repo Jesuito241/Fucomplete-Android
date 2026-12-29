@@ -16,16 +16,15 @@ final class DanoJp {
             copiar(ctx, eb, "dano/DAMAGE_NUMBERS_JP.bin", 0x0891D900);
             copiar(ctx, eb, "dano/DAMAGE_DRAWING_JP.bin", 0x0891DA80);
             copiar(ctx, eb, "dano/COPY_MATRIX.bin", 0x0891DDD0);
+            // OJO: no usar k0/k1, el juego guarda ahi un puntero (causaba el crash)
             // copia el interruptor (CONFIG.BIN, posición 0x3F) antes de cada dibujo
-            int[] puente = {0x3C1A08A3, 0x935A588F, 0x3C1B0892, 0xA37AD9C0, 0x0A2476A0, 0};
+            int[] puente = {0x3C1908A3, 0x9339588F, 0x3C180892, 0xA319D9C0, 0x0A2476A0, 0};
             for (int k = 0; k < puente.length; k++) cambiar(eb, 0x0891DE00 + 4 * k, 0, puente[k]);
             eb[pos(0x0891D9C0)] = 0; // apagado mientras no se active
             cambiar(eb, 0x08841DD0, 0x0E209BC9, 0x0A247780);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
             // vida del monstruo: se encadena al final del dibujo del daño (CONFIG.BIN, posición 0x3E)
             copiar(ctx, eb, "dano/HP_JP.bin", 0x0891DE20);
-            // arma el texto "nombre vida/maximo" sin pasar por el %s/%d del juego (crasheaba)
-            copiar(ctx, eb, "dano/HP_TEXT_JP.bin", 0x0891E040);
             cambiar(eb, 0x0891DD68, 0x0A210776, 0x0A247788); // j 0x08841DD8 -> j 0x0891DE20
             f.seek(loc[0]);
             f.write(eb);
