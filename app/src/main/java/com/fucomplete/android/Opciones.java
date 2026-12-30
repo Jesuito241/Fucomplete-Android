@@ -13,7 +13,7 @@ final class Opciones {
         return new Opcion[]{
         new Opcion(0x3E,
             Idioma.t("Vida del monstruo", "Monster health"),
-            Idioma.t("Escribe en pantalla el nombre y la vida de un monstruo grande. Se pone en rojo cuando le queda poca. Apaga el truco CWCheat de HP.", "Shows the name and health of one large monster. Turns red when it is low. Turn off the HP CWCheat."),
+            Idioma.t("Escribe en pantalla el nombre y la vida de hasta 4 monstruos grandes. Se pone en rojo cuando queda poca. Apaga el truco CWCheat de HP.", "Shows the name and health of up to 4 large monsters. Turns red when it is low. Turn off the HP CWCheat."),
             new String[]{Idioma.t("Desactivar", "Off"), Idioma.t("Activar", "On")},
             new byte[][]{{(byte) 0x00}, {(byte) 0x01}}),
         new Opcion(0x3F,
