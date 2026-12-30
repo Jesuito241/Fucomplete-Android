@@ -23,7 +23,7 @@ final class Opciones {
             new byte[][]{{(byte) 0x00}, {(byte) 0x01}}),
         new Opcion(0x3D,
             Idioma.t("Cámara de objetivo", "Target camera"),
-            Idioma.t("En la misión: L + arriba la activa, L mira al monstruo, L + izquierda/derecha cambia de objetivo y L + abajo la desactiva.", "In a quest: L + Up enables it, L faces the monster, L + Left/Right changes target and L + Down disables it."),
+            Idioma.t("En la misión: L + arriba la activa, L mira al monstruo, L + izquierda/derecha cambia de objetivo y L + abajo la desactiva. No funciona con Chameleos.", "In a quest: L + Up enables it, L faces the monster, L + Left/Right changes target and L + Down disables it. It does not work on Chameleos."),
             new String[]{Idioma.t("Desactivar", "Off"), Idioma.t("Activar", "On")},
             new byte[][]{{(byte) 0x00}, {(byte) 0x01}}),
         new Opcion(0x10,

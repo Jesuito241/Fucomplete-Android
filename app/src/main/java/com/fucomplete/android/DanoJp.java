@@ -21,6 +21,16 @@ final class DanoJp {
             int[] puente = {0x3C1908A3, 0x9339588F, 0x3C180892, 0xA319D9C0, 0x0A2476A0, 0};
             for (int k = 0; k < puente.length; k++) cambiar(eb, 0x0891DE00 + 4 * k, 0, puente[k]);
             eb[pos(0x0891D9C0)] = 0; // apagado mientras no se active
+            // Antes se escribia en la memoria de la mision en cada cuadro, aunque la opcion
+            // estuviera apagada o la mision no estuviera cargada. Ahora pasa por GUARDA.
+            cambiar(eb, 0x0891DAC4, 0x3C0809C4, 0x0E247810); // jal 0x0891E040
+            for (int dir = 0x0891DAC8; dir < 0x0891DB00; dir += 4) poner(eb, pos(dir), 0);
+            escribir(eb, 0x0891E040, GUARDA); // en main, 0x0891DE20 es de la vida del monstruo
+            // numeros de daño: que no se tapen entre si
+            cambiar(eb, 0x0891DC74, 0x9109000F, 0x0A247828); // j SEPARAR
+            cambiar(eb, 0x0891DC78, 0xAFA9000C, 0);
+            escribir(eb, 0x0891E0A0, SEPARAR);
+            escribir(eb, 0x0891E100, HUECOS);
             cambiar(eb, 0x08841DD0, 0x0E209BC9, 0x0A247780);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
             // vida del monstruo: se encadena al final del dibujo del daño (CONFIG.BIN, posición 0x3E)
@@ -29,6 +39,33 @@ final class DanoJp {
             f.seek(loc[0]);
             f.write(eb);
         }
+    }
+
+    /** Solo escribe si los numeros estan activados y el codigo de la mision es el esperado. */
+    private static final int[] GUARDA = {
+            0x3C080892, 0x9109D9C0, 0x11200012, 0x3C0809AC, 0x8D092CA4, 0x3C0A0A24,
+            0x354A7640, 0x112A0004, 0x3C0CA6A2, 0x358C02E4, 0x152C000A, 0x00000000,
+            0xAD0A2CA4, 0x3C0809C4, 0x3C092403, 0x35290008, 0xAD09F7CC, 0x3C0809B6,
+            0x3C090A24, 0x35297671, 0xAD093BFC, 0x03E00008, 0x00000000
+    };
+
+    /** Separa los numeros: cada uno de los 4 activos usa su propio hueco y sube un poco. */
+    private static final int[] SEPARAR = {
+            0x9109000F, 0xAFA9000C, 0x910A000E, 0x34090011, 0x012A5023, 0x000A5042,
+            0x000C4882, 0x3C0D0892, 0x01A96821, 0x85A9E100, 0x85ADE102, 0x8FA10004,
+            0x00000000, 0x00290821, 0xAFA10004, 0x8FA10008, 0x00000000, 0x002D0821,
+            0x002A0823, 0xAFA10008, 0x0A24771F, 0x00000000
+    };
+
+    /** Desplazamiento (x, y) en pantalla de cada hueco. */
+    private static final int[] HUECOS = {0x00000000, 0xFFF2001E, 0xFFF2FFE2, 0xFFE20000};
+
+    private static void escribir(byte[] eb, int dir, int[] palabras) throws IOException {
+        for (int k = 0; k < palabras.length; k++) cambiar(eb, dir + 4 * k, 0, palabras[k]);
+    }
+
+    private static void poner(byte[] eb, int o, int v) {
+        for (int i = 0; i < 4; i++) eb[o + i] = (byte) (v >>> (8 * i));
     }
 
     private static int pos(int dir) {

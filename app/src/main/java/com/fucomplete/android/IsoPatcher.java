@@ -12,7 +12,6 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -23,8 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Parcheo de la ISO de Monster Hunter Portable 2nd G con FUComplete.
@@ -74,7 +71,7 @@ final class IsoPatcher {
     // ------------------------------------------------------------------
     // Punto de entrada
     // ------------------------------------------------------------------
-    static String parchear(Context ctx, Uri iso, Uri parche, String nombreParche,
+    static String parchear(Context ctx, Uri iso,
                            List<Uri> extras, List<String> nombresExtras, Uri salida,
                            File trabajo, final Escucha e) throws Exception {
         final Pasos pasos = new Pasos(e, 5 + extras.size() + (extras.isEmpty() ? 0 : 1) + 1);
@@ -319,84 +316,6 @@ final class IsoPatcher {
     // ------------------------------------------------------------------
     // Zip y archivos
     // ------------------------------------------------------------------
-    private static final class Contador extends FilterInputStream {
-        long total;
-
-        Contador(InputStream in) {
-            super(in);
-        }
-
-        @Override
-        public int read() throws IOException {
-            int b = super.read();
-            if (b >= 0) {
-                total++;
-            }
-            return b;
-        }
-
-        @Override
-        public int read(byte[] b, int off, int len) throws IOException {
-            int n = super.read(b, off, len);
-            if (n > 0) {
-                total += n;
-            }
-            return n;
-        }
-
-        @Override
-        public long skip(long n) throws IOException {
-            long s = super.skip(n);
-            if (s > 0) {
-                total += s;
-            }
-            return s;
-        }
-    }
-
-    private static void extraerDelZip(Context ctx, Uri zip, File dir, Escucha e) throws IOException {
-        long tamZip = tamano(ctx, zip);
-        try (InputStream raw = ctx.getContentResolver().openInputStream(zip)) {
-            if (raw == null) {
-                throw new IOException(Idioma.t("No pude abrir el zip de FUComplete.", "Could not open the FUComplete zip."));
-            }
-            Contador cont = new Contador(raw);
-            ZipInputStream zis = new ZipInputStream(new java.io.BufferedInputStream(cont, 1 << 20));
-            byte[] buf = new byte[1 << 20];
-            long ultimoAviso = 0;
-            int encontrados = 0;
-            ZipEntry en;
-            while ((en = zis.getNextEntry()) != null && encontrados < 3) {
-                String n = en.getName().replace('\\', '/');
-                File destino = null;
-                if (n.endsWith("res/patches/FUC.xdelta")) {
-                    destino = new File(dir, "FUC.xdelta");
-                } else if (n.endsWith("res/patches/compat.xdelta")) {
-                    destino = new File(dir, "compat.xdelta");
-                } else if (n.endsWith("res/config.json")) {
-                    destino = new File(dir, "config.json");
-                }
-                if (destino == null) {
-                    continue;
-                }
-                encontrados++;
-                try (OutputStream out = new FileOutputStream(destino)) {
-                    int m;
-                    while ((m = zis.read(buf)) > 0) {
-                        out.write(buf, 0, m);
-                        if (tamZip > 0 && cont.total - ultimoAviso >= (4L << 20)) {
-                            e.progreso(cont.total, tamZip);
-                            ultimoAviso = cont.total;
-                        }
-                    }
-                }
-            }
-        } catch (IOException ex) {
-            throw new IOException(Idioma.t("No pude leer el zip (", "Could not read the zip (") + ex.getMessage() + "). "
-                    + Idioma.t("Prueba a elegir el archivo FUC.xdelta suelto.", "Try picking FUC.xdelta on its own."));
-        }
-    }
-
     /** Copia un Uri a un archivo local. Devuelve el hash (hex) si se pasa un MessageDigest, si no null. */
     private static String copiarUri(Context ctx, Uri origen, File destino, Escucha e, MessageDigest md)
             throws IOException {
