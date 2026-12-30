@@ -21,11 +21,11 @@ final class DanoJp {
             int[] puente = {0x3C1908A3, 0x9339588F, 0x3C180892, 0xA319D9C0, 0x0A2476A0, 0};
             for (int k = 0; k < puente.length; k++) cambiar(eb, 0x0891DE00 + 4 * k, 0, puente[k]);
             eb[pos(0x0891D9C0)] = 0; // apagado mientras no se active
-            // Antes se escribia en la memoria de la mision en cada cuadro, aunque la opcion
+            // HV: antes se escribia en la memoria de la mision en cada cuadro, aunque la opcion
             // estuviera apagada o la mision no estuviera cargada. Ahora pasa por GUARDA.
-            cambiar(eb, 0x0891DAC4, 0x3C0809C4, 0x0E247810); // jal 0x0891E040
+            cambiar(eb, 0x0891DAC4, 0x3C0809C4, 0x0E247788); // jal 0x0891DE20
             for (int dir = 0x0891DAC8; dir < 0x0891DB00; dir += 4) poner(eb, pos(dir), 0);
-            escribir(eb, 0x0891E040, GUARDA); // en main, 0x0891DE20 es de la vida del monstruo
+            escribir(eb, 0x0891DE20, GUARDA);
             // numeros de daño: que no se tapen entre si
             cambiar(eb, 0x0891DC74, 0x9109000F, 0x0A247828); // j SEPARAR
             cambiar(eb, 0x0891DC78, 0xAFA9000C, 0);
@@ -33,9 +33,6 @@ final class DanoJp {
             escribir(eb, 0x0891E100, HUECOS);
             cambiar(eb, 0x08841DD0, 0x0E209BC9, 0x0A247780);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
-            // vida del monstruo: se encadena al final del dibujo del daño (CONFIG.BIN, posición 0x3E)
-            copiar(ctx, eb, "dano/HP_JP.bin", 0x0891DE20);
-            cambiar(eb, 0x0891DD68, 0x0A210776, 0x0A247788); // j 0x08841DD8 -> j 0x0891DE20
             f.seek(loc[0]);
             f.write(eb);
         }

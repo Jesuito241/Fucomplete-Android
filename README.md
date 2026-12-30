@@ -5,7 +5,7 @@ Aaah la Famosa FUcomplete ese parche que estaba únicamente en inglés ahora tam
 
 1: Idioma en español
 
-2: Nuevas mejoras de vida como ver la vida del monstruo, Fijar al monstruo en combate y ver cuanto daño recibe de parte del jugador (estos cambios deben ser activados a mano)
+2: Nuevas mejoras de vida como fijar al monstruo en combate y ver cuanto daño recibe de parte del jugador (estos cambios deben ser activados a mano)
 
 3: Plugins ya cargados para agregar y mejorar la experiencia visual (esto cambios deben ser activados a mano en la sección de mejoras).
 
@@ -57,7 +57,7 @@ Ahh, the famous FUComplete! The patch that was only available in English now com
 ## What's new?
 
 1. Spanish language.
-2. New quality of life features: see the monster's health, lock the camera onto the monster during combat, and see how much damage you deal to it (these must be enabled manually).
+2. New quality of life features: lock the camera onto the monster during combat, and see how much damage you deal to it (these must be enabled manually).
 3. Built-in plugins that add to and improve the visual experience (these must be enabled manually in the upgrades section).
 4. A modloader that can automatically install plugins into the `PSP/PLUGINS` folder.
 

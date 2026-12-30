@@ -238,9 +238,7 @@ final class IsoPatcher {
             fucIso = resultado;
 
             pasos.siguiente(Idioma.t("Preparando números de daño", "Preparing upgrades"));
-            android.content.SharedPreferences mej = ctx.getSharedPreferences("mejoras", Context.MODE_PRIVATE);
-            if (mej.getBoolean("box999", false)) Cofre999.aplicar(fucIso);
-            if (mej.getBoolean("nodos", false)) ModsJp.nodos(ctx, fucIso);
+            if (ctx.getSharedPreferences("mejoras", Context.MODE_PRIVATE).getBoolean("nodos", false)) ModsJp.nodos(ctx, fucIso);
             DanoJp.aplicar(ctx, fucIso);
             CamaraJp.aplicar(ctx, fucIso);
 
