@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
         LinearLayout titulos = new LinearLayout(this);
         titulos.setOrientation(LinearLayout.VERTICAL);
         titulos.addView(texto("FUComplete", 22, cTexto, true));
-        titulos.addView(texto("Android v1.6-HV", 12, cSub, false));
+        titulos.addView(texto("Android v1.7-HV", 12, cSub, false));
         cab.addView(titulos, peso());
         cabecera(cab, Idioma.en ? "EN" : "ES", v -> {
             prefs.edit().putString("idioma", Idioma.en ? "es" : "en").apply();
