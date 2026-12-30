@@ -31,7 +31,12 @@ final class DanoJp {
             cambiar(eb, 0x0891DC78, 0xAFA9000C, 0);
             escribir(eb, 0x0891E0A0, SEPARAR);
             escribir(eb, 0x0891E100, HUECOS);
-            cambiar(eb, 0x08841DD0, 0x0E209BC9, 0x0A247780);
+            // El HP display por CWCheat escribe en 0x08841DD0. El juego ya no pasa por ahi:
+            // se engancha antes (0x08841DC4) y se salta, asi el truco no tiene efecto.
+            escribir(eb, 0x0891E120, DESVIO);
+            cambiar(eb, 0x08841DC4, 0x0E22422A, 0x0A247848); // j DESVIO
+            cambiar(eb, 0x08841DD0, 0x0E209BC9, 0);
+            cambiar(eb, 0x08841DD4, 0x02802821, 0);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
             f.seek(loc[0]);
             f.write(eb);
@@ -56,6 +61,9 @@ final class DanoJp {
 
     /** Desplazamiento (x, y) en pantalla de cada hueco. */
     private static final int[] HUECOS = {0x00000000, 0xFFF2001E, 0xFFF2FFE2, 0xFFE20000};
+
+    /** jal 0x088908A8; nop; a0 = s5; j puente; a1 = s4 */
+    private static final int[] DESVIO = {0x0E22422A, 0x00000000, 0x02A02021, 0x0A247780, 0x02802821};
 
     private static void escribir(byte[] eb, int dir, int[] palabras) throws IOException {
         for (int k = 0; k < palabras.length; k++) cambiar(eb, dir + 4 * k, 0, palabras[k]);

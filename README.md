@@ -7,6 +7,8 @@ Aaah la Famosa FUcomplete ese parche que estaba únicamente en inglés ahora tam
 
 2: Nuevas mejoras de vida como fijar al monstruo en combate y ver cuanto daño recibe de parte del jugador (estos cambios deben ser activados a mano)
 
+Nota: el truco CWCheat de HP display no funciona con esta ISO.
+
 3: Plugins ya cargados para agregar y mejorar la experiencia visual (esto cambios deben ser activados a mano en la sección de mejoras).
 
 4: Modloader con la capacidad de montar los plugins automáticamente en la carpeta psp/plugins.
@@ -58,6 +60,8 @@ Ahh, the famous FUComplete! The patch that was only available in English now com
 
 1. Spanish language.
 2. New quality of life features: lock the camera onto the monster during combat, and see how much damage you deal to it (these must be enabled manually).
+
+Note: the HP display CWCheat does not work with this ISO.
 3. Built-in plugins that add to and improve the visual experience (these must be enabled manually in the upgrades section).
 4. A modloader that can automatically install plugins into the `PSP/PLUGINS` folder.
 
