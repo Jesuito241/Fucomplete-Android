@@ -241,6 +241,7 @@ final class IsoPatcher {
             if (ctx.getSharedPreferences("mejoras", Context.MODE_PRIVATE).getBoolean("nodos", false)) ModsJp.nodos(ctx, fucIso);
             DanoJp.aplicar(ctx, fucIso);
             CamaraJp.aplicar(ctx, fucIso);
+            EstrellaJp.aplicar(fucIso);
 
             // 6. Guardar la ISO donde el usuario eligio, comprobando su hash
             pasos.siguiente(Idioma.t("Guardando la ISO parcheada", "Saving the patched ISO"));
