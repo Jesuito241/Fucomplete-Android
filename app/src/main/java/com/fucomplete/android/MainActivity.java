@@ -496,8 +496,8 @@ public class MainActivity extends Activity {
         nodos.setChecked(mej.getBoolean("nodos", false));
         nodos.setOnCheckedChangeListener((v, on) -> mej.edit().putBoolean("nodos", on).apply());
         add(p, nodos, 4);
-        add(p, texto(Idioma.t("Marca en pantalla dónde recolectar. No actives además su truco CWCheat.",
-                "Marks gathering spots on screen. Do not also enable its CWCheat code."), 12, cSub, false), 0);
+        add(p, texto(Idioma.t("Marca los puntos en el mapa y avisa en pantalla. No actives además su truco CWCheat.",
+                "Marks spots on the map and on screen. Do not also enable its CWCheat code."), 12, cSub, false), 0);
 
         btnElegirSalida = boton(Idioma.t("2. Elegir dónde guardar", "2. Choose where to save"));
         btnElegirSalida.setAllCaps(false);
