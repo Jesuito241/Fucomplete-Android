@@ -3,7 +3,8 @@ package com.fucomplete.android;
 import android.content.Context;
 import java.io.*;
 
-/** Números de daño (mhfu_damage_numbers, de su autor original) para la ISO japonesa. */
+/** Números de daño (mhfu_damage_numbers, de su autor original) para la ISO japonesa.
+ * La posicion por parte golpeada sigue la idea y las direcciones de Whetstone (mhfu-blacksmith, vallode). */
 final class DanoJp {
     static void aplicar(Context ctx, File iso) throws IOException {
         try (RandomAccessFile f = new RandomAccessFile(iso, "rw")) {
@@ -38,6 +39,13 @@ final class DanoJp {
             cambiar(eb, 0x08841DD0, 0x0E209BC9, 0);
             cambiar(eb, 0x08841DD4, 0x02802821, 0);
             cambiar(eb, 0x08869414, 0x03E00008, 0x0A247774);
+            // el numero sale en la parte golpeada, no en el origen del monstruo
+            escribir(eb, 0x0891EA00, INSTALAR);
+            escribir(eb, 0x0891EA80, GOLPE);
+            escribir(eb, 0x0891EB20, SITIO);
+            cambiar(eb, 0x0891DE20 + 4 * 21, 0x03E00008, 0x0A247A80); // GUARDA sigue en INSTALAR
+            cambiar(eb, 0x0891D938, 0x8DC90030, 0x0A247AC8); // j SITIO
+            cambiar(eb, 0x0891D93C, 0xAD090000, 0);
             f.seek(loc[0]);
             f.write(eb);
         }
@@ -64,6 +72,34 @@ final class DanoJp {
 
     /** jal 0x088908A8; nop; a0 = s5; j puente; a1 = s4 */
     private static final int[] DESVIO = {0x0E22422A, 0x00000000, 0x02A02021, 0x0A247780, 0x02802821};
+
+    /** Con los numeros activos, engancha la llamada del golpe en game_sub (0x09C3FC24). */
+    private static final int[] INSTALAR = {
+            0x3C080892, 0x9109D9C0, 0x11200015, 0x00000000, 0x3C0809C4, 0x8D09FC24,
+            0x8D0AFC28, 0x3C0BA462, 0x356B03B8, 0x154B000E, 0x00000000, 0x00095682,
+            0x340B0003, 0x154B000A, 0x00000000, 0x3C0C0E24, 0x358C7AA0, 0x112C0006,
+            0x00000000, 0x00095180, 0x000A5102, 0x3C0B0892, 0xAD6AEC00, 0xAD0CFC24,
+            0x03E00008, 0x00000000
+    };
+
+    /** Guarda monstruo y posicion de la articulacion golpeada (hitbox en s2) y sigue la llamada original. */
+    private static final int[] GOLPE = {
+            0x27BDFFC0, 0xAFBF0014, 0xAFA40018, 0xAFA5001C, 0xAFA60020, 0xAFA70024,
+            0xAFA80028, 0xAFA9002C, 0xAFAA0030, 0xAFAB0034, 0x02602021, 0x03A02821,
+            0x0E2197C7, 0x96460000, 0x3C080892, 0x2508EC00, 0xAD130004, 0x8FA90000,
+            0xAD090008, 0x8FA90004, 0xAD09000C, 0x8FA90008, 0xAD090010, 0x8D190000,
+            0x8FBF0014, 0x8FA40018, 0x8FA5001C, 0x8FA60020, 0x8FA70024, 0x8FA80028,
+            0x8FA9002C, 0x8FAA0030, 0x8FAB0034, 0x03200008, 0x27BD0040
+    };
+
+    /** Usa esa posicion para el numero; sin golpe previo (veneno, etc.) usa la de siempre. */
+    private static final int[] SITIO = {
+            0x3C0B0892, 0x256BEC00, 0x8D690004, 0x1535000A, 0x00000000, 0xAD600004,
+            0x8D690008, 0xAD090000, 0x8D69000C, 0xAD090004, 0x8D690010, 0xAD090008,
+            0x0A247657, 0x00000000, 0x8DC90030, 0xAD090000, 0xC9D40034, 0x3C0942C8,
+            0x48E90034, 0x60341414, 0xE9140004, 0x8DC90038, 0xAD090008, 0x0A247657,
+            0x00000000
+    };
 
     private static void escribir(byte[] eb, int dir, int[] palabras) throws IOException {
         for (int k = 0; k < palabras.length; k++) cambiar(eb, dir + 4 * k, 0, palabras[k]);
