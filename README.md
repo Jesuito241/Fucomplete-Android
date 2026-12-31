@@ -37,6 +37,7 @@ Esta app adapta a Android la lógica de [FUCTool](https://github.com/FUComplete/
 
 ### Mejoras y plugins
 - [pggkun](https://github.com/pggkun): números de daño ([mhfu_damage_numbers](https://github.com/pggkun/mhfu_damage_numbers)) y cámara de objetivo ([mhfu_target_camera](https://github.com/pggkun/mhfu_target_camera), basada en el trabajo de Kurogami2134).
+- [vallode](https://github.com/vallode): [Whetstone](https://github.com/vallode/mhfu-blacksmith) (GPLv3), base de los números de daño en la parte golpeada, la estrella de misiones clave y los nodos en el mapa.
 - Romuleto: plugins.
 
 ### Herramientas y librerías
@@ -86,6 +87,7 @@ This app adapts to Android the logic of [FUCTool](https://github.com/FUComplete/
 
 ### Upgrades and plugins
 - [pggkun](https://github.com/pggkun): damage numbers ([mhfu_damage_numbers](https://github.com/pggkun/mhfu_damage_numbers)) and target camera ([mhfu_target_camera](https://github.com/pggkun/mhfu_target_camera), based on Kurogami2134's work).
+- [vallode](https://github.com/vallode): [Whetstone](https://github.com/vallode/mhfu-blacksmith) (GPLv3), basis for part-based damage numbers, key quest stars and map gathering nodes.
 - Romuleto: plugins.
 
 ### Tools and libraries
