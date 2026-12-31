@@ -347,12 +347,9 @@ public class MainActivity extends Activity {
         add(panelAjustes, vida, 0);
 
         LinearLayout tex = tarjeta();
-        tex.addView(texto(Idioma.t("Iconos HD del mapa", "HD map icons"), 16, cTexto, true));
-        add(tex, texto(Idioma.t("Iconos de VTStudio. Se copian a PSP/TEXTURES/ULJM05500 sin borrar tus otras texturas. En PPSSPP activa Reemplazar texturas.",
-                "Icons by VTStudio. Copied to PSP/TEXTURES/ULJM05500 without deleting your other textures. Turn on Replace textures in PPSSPP."), 12, cSub, false), 4);
-        Button bTex = chico(Idioma.t("Instalar iconos", "Install icons"));
-        bTex.setOnClickListener(v -> instalarIconos(bTex));
-        add(tex, bTex, 8);
+        tex.addView(texto(Idioma.t("Iconos HD antiguos", "Old HD icons"), 16, cTexto, true));
+        add(tex, texto(Idioma.t("El mapa ahora usa los indicadores de puntos de recolección (al preparar la ISO). Si instalaste los iconos HD, quítalos aquí.",
+                "The map now uses the gathering node indicators (when preparing the ISO). If you installed the HD icons, remove them here."), 12, cSub, false), 4);
         Button bQuitar = chico(Idioma.t("Quitar iconos", "Remove icons"));
         bQuitar.setOnClickListener(v -> quitarIconos(bQuitar));
         add(tex, bQuitar, 6);
@@ -437,7 +434,7 @@ public class MainActivity extends Activity {
                 .setMessage(Idioma.t("Desarrollador: Jesuito241\nDesarrollado por: ZaxProject Community\n\nGracias a FUComplete (github.com/FUComplete), y según sus créditos a: ",
                         "Developer: Jesuito241\nDeveloped by: ZaxProject Community\n\nThanks to FUComplete (github.com/FUComplete) and, per its credits, to: ")
                         + "Hairo, Rozalin, ShadyFigure, Codestation, Svanheulen, AsteriskAmpersand, Yuzucchi, SilverJolteon, Fallingferret, Abbanon, 6thQuill, RecitalMode, Mr.Madness, Silvris, Miralis, Dave uRrr, MHModding Discord & Capcom."
-                        + Idioma.t("\n\nPlugins: Romuleto\nIconos HD del mapa: VTStudio\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nCámara de objetivo: mhfu_target_camera (su autor original)\nxdelta3 y XZ for Java",
+                        + Idioma.t("\n\nPlugins: Romuleto\nNúmeros de daño: mhfu_damage_numbers (su autor original)\nCámara de objetivo: mhfu_target_camera (su autor original)\nxdelta3 y XZ for Java",
                         "\n\nPlugins: Romuleto\nHD map icons: VTStudio\nDamage numbers: mhfu_damage_numbers (its original author)\nTarget camera: mhfu_target_camera (its original author)\nxdelta3 and XZ for Java"))
                 .setPositiveButton(Idioma.t("Abrir mi GitHub", "Open GitHub"), (d, w) -> {
                     try {
@@ -1354,69 +1351,6 @@ public class MainActivity extends Activity {
             if (nombre.equalsIgnoreCase(f.getName())) return f;
         }
         return null;
-    }
-
-    private DocumentFile carpetaEn(DocumentFile dir, String nombre) throws IOException {
-        DocumentFile d = buscar(dir, nombre);
-        if (d == null) d = dir.createDirectory(nombre);
-        if (d == null || !d.isDirectory()) throw new IOException(nombre);
-        return d;
-    }
-
-    private void instalarIconos(final Button boton) {
-        if (psp == null) return;
-        habilitar(boton, false);
-        new Thread(() -> {
-            String error = null;
-            try {
-                DocumentFile juego = carpetaEn(carpetaEn(psp, "TEXTURES"), "ULJM05500");
-                if (buscar(juego, "textures.zip") != null) {
-                    throw new IOException(Idioma.t("Tus texturas están en textures.zip. Descomprímelo en la misma carpeta y vuelve a intentar.",
-                            "Your textures are in textures.zip. Unzip it in the same folder and try again."));
-                }
-                DocumentFile ini = buscar(juego, "textures.ini");
-                String antes = null;
-                if (ini != null) {
-                    byte[] b = leerTodo(ini.getUri(), 8 * 1024 * 1024);
-                    if (b == null || b.length >= 8 * 1024 * 1024) {
-                        throw new IOException(Idioma.t("No pude leer textures.ini.", "Could not read textures.ini."));
-                    }
-                    antes = new String(b, "UTF-8");
-                }
-                String nuevo = TexturasIni.fusionar(antes);
-                if (nuevo == null) {
-                    throw new IOException(Idioma.t("Tu paquete de texturas usa otro tipo de hash y estos iconos no funcionarían. No se cambió nada.",
-                            "Your texture pack uses another hash type, so these icons would not work. Nothing was changed."));
-                }
-                DocumentFile iconos = carpetaEn(juego, TexturasIni.CARPETA);
-                for (int i = 1; i <= 6; i++) {
-                    if (!escribir(iconos, "0" + i + ".png", asset("iconos_mapa/0" + i + ".png"))) {
-                        throw new IOException("0" + i + ".png");
-                    }
-                }
-                if (!nuevo.equals(antes)) {
-                    // copia del original, una sola vez
-                    if (antes != null && buscar(juego, "textures.ini.bak") == null
-                            && !escribir(juego, "textures.ini.bak", antes.getBytes("UTF-8"))) {
-                        throw new IOException("textures.ini.bak");
-                    }
-                    String nombre = ini == null ? "textures.ini" : ini.getName();
-                    if (!escribir(juego, nombre, nuevo.getBytes("UTF-8"))) throw new IOException(nombre);
-                }
-            } catch (Exception e) {
-                error = e.getMessage();
-            }
-            final String fallo = error;
-            runOnUiThread(() -> {
-                habilitar(boton, true);
-                if (fallo == null) {
-                    avisoReinicio(Idioma.t("Iconos instalados. Activa Reemplazar texturas en PPSSPP.", "Icons installed. Turn on Replace textures in PPSSPP."));
-                } else {
-                    dialogo().setTitle(Idioma.t("No se pudo instalar", "Could not install")).setMessage(fallo)
-                            .setPositiveButton("OK", null).show();
-                }
-            });
-        }).start();
     }
 
     /** Borra solo lo que instaló esta app: sus líneas, sus 6 PNG y su carpeta si queda vacía. */
